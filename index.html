@@ -80,12 +80,15 @@
       .motion-btn[aria-pressed="true"]{color:var(--ink);border-color:rgba(255,255,255,.42);opacity:.55}
       .motion-btn[aria-pressed="true"]:hover,.motion-btn[aria-pressed="true"]:focus-visible{opacity:1}
       .motion-btn[aria-pressed="true"] .dot{background:var(--ink);border-color:var(--ink)}
+      /* Phones and tablets only — never on a mouse-driven desktop. */
+      @media (pointer:fine){.motion-btn{display:none !important}}
       .hero{
         position:relative;z-index:1;height:100dvh;overflow:hidden;
         display:grid;place-items:center;text-align:center;padding:24px;
       }
-      .hero-inner{display:flex;flex-direction:column;align-items:center;will-change:transform;margin-left:clamp(0px,7vw,110px);perspective:900px}
-      .name-float{transform-origin:50% 50%}
+      .hero-inner{display:flex;flex-direction:column;align-items:center;will-change:transform;margin-left:clamp(0px,7vw,110px);perspective:700px}
+      .name-float{transform-origin:50% 50%;will-change:transform,filter,opacity}
+      body.zooming .name-float,body.zooming .socials{pointer-events:none}
       h1{
         font-weight:700;font-size:clamp(84px,19vw,168px);line-height:.95;letter-spacing:-.045em;
         margin:0;display:flex;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em;
@@ -250,7 +253,7 @@
     <button class="corner-btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="Open menu">
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
     </button>
-    <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false" aria-label="Turn on motion — tilt your phone to move the name" hidden>
+    <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false" aria-label="Turn on motion — tilt your phone to move the name, shake it hard for a surprise" hidden>
       <span class="dot" aria-hidden="true"></span>motion
     </button>
     <main class="hero">
@@ -338,7 +341,81 @@
         var sensorTarget = { x: 0, y: 0, rx: 0, ry: 0, rz: 0 };
         var sensorCur = { x: 0, y: 0, rx: 0, ry: 0, rz: 0 };
         var sensorBase = null, sensorBaseCount = 0;
+        var socialsEl = document.querySelector('.socials');
+        var mouseCur = { x: 0, y: 0 };
+        // Shake-to-zoom: shaking hard enough builds up energy (the name
+        // starts rattling and smoking as it nears the threshold), then
+        // the name shakes violently, bursts into smoke, zooms off the
+        // screen towards the viewer, and floats back in from far away.
+        var SHAKE_THRESHOLD = 140;
+        var shakeEnergy = 0;
+        var zoom = { active: false, start: 0, cooldownUntil: 0, burstDone: false, landDone: false };
+        var smoke = [];
         function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        function spawnSmoke(cx, cy, count, spreadX, spreadY, speed, size) {
+          for (var i = 0; i < count; i++) {
+            if (smoke.length > 240) smoke.shift();
+            var ang = Math.random() * Math.PI * 2;
+            var sp = speed * (0.25 + Math.random() * 0.75);
+            smoke.push({
+              x: cx + (Math.random() - 0.5) * spreadX,
+              y: cy + (Math.random() - 0.5) * spreadY,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp * 0.55 - 26 - Math.random() * 34,
+              r: size * (0.45 + Math.random() * 0.8),
+              growth: 34 + Math.random() * 52,
+              born: performance.now(),
+              life: 950 + Math.random() * 1050,
+              peak: 0.14 + Math.random() * 0.17,
+              shade: Math.random() < 0.3 ? 128 : 214,
+              seed: Math.random() * 6.28
+            });
+          }
+        }
+        function nameCentre() {
+          var r = nameFloat.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+        }
+        function whoosh() {
+          // A soft filtered-noise sweep under the zoom, only if the
+          // ambient sound is already running and not muted.
+          if (!audio || !soundOn || audio.ctx.state !== 'running') return;
+          var ctx = audio.ctx, t0 = ctx.currentTime;
+          var len = Math.floor(ctx.sampleRate * 1.1);
+          var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+          var data = buffer.getChannelData(0);
+          for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          var src = ctx.createBufferSource(); src.buffer = buffer;
+          var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+          bp.frequency.setValueAtTime(280, t0);
+          bp.frequency.exponentialRampToValueAtTime(2600, t0 + 0.55);
+          bp.frequency.exponentialRampToValueAtTime(320, t0 + 1.05);
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0, t0);
+          g.gain.linearRampToValueAtTime(0.11, t0 + 0.5);
+          g.gain.linearRampToValueAtTime(0, t0 + 1.1);
+          src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+          src.start(t0);
+        }
+        function triggerZoom() {
+          var now = performance.now();
+          if (reduced || zoom.active || now < zoom.cooldownUntil) return false;
+          var ov = document.getElementById('overlay');
+          if (ov && !ov.hidden) return false;
+          zoom.active = true;
+          zoom.start = now;
+          zoom.burstDone = false;
+          zoom.landDone = false;
+          shakeEnergy = 0;
+          document.body.classList.add('zooming');
+          document.querySelectorAll('h1 .ch.sel').forEach(function (el) {
+            el.classList.remove('sel');
+          });
+          if (socialsEl) socialsEl.style.animation = 'none';
+          if (navigator.vibrate) { try { navigator.vibrate([55, 40, 130]); } catch (err) {} }
+          whoosh();
+          return true;
+        }
         if (!reduced && canvas.getContext) {
           var ctx2d = canvas.getContext('2d');
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -356,6 +433,36 @@
           var points = [];
           var LIFE = 620; // ms a trail point lives before fully fading
           var active = false, touching = false, lastMove = 0;
+          // Desktop equivalent of the phone shake: whipping the mouse
+          // back and forth hard enough triggers the same zoom.
+          var mouseShake = { lastX: null, lastT: 0, lastSign: 0, flips: [] };
+          function trackMouseShake(e) {
+            if (e.pointerType !== 'mouse') return;
+            var now = performance.now();
+            if (mouseShake.lastX !== null && now > mouseShake.lastT) {
+              var vx = (e.clientX - mouseShake.lastX) / (now - mouseShake.lastT);
+              if (Math.abs(vx) > 1.15) {
+                var sign = vx > 0 ? 1 : -1;
+                if (mouseShake.lastSign && sign !== mouseShake.lastSign) {
+                  mouseShake.flips.push(now);
+                  mouseShake.flips = mouseShake.flips.filter(function (t) {
+                    return now - t < 900;
+                  });
+                  if (mouseShake.flips.length >= 3) {
+                    shakeEnergy = Math.max(shakeEnergy,
+                      SHAKE_THRESHOLD * Math.min(0.85, mouseShake.flips.length / 7));
+                  }
+                  if (mouseShake.flips.length >= 6) {
+                    mouseShake.flips = [];
+                    triggerZoom();
+                  }
+                }
+                mouseShake.lastSign = sign;
+              }
+            }
+            mouseShake.lastX = e.clientX;
+            mouseShake.lastT = now;
+          }
           function addPoint(x, y) {
             var last = points[points.length - 1];
             if (last && Math.hypot(x - last.x, y - last.y) < 3) return;
@@ -370,6 +477,7 @@
           }
           document.addEventListener('pointermove', function (e) {
             if (e.pointerType === 'touch' && !touching) return;
+            trackMouseShake(e);
             onPointer(e);
           }, { passive: true });
           document.addEventListener('pointerdown', function (e) {
@@ -392,56 +500,168 @@
             pointerPresent = false;
             glow.style.opacity = '0';
           });
+          var lastFrame = 0;
           (function loop(now) {
+            var dtMs = lastFrame ? Math.min(now - lastFrame, 50) : 16.7;
+            var dt = dtMs / 1000;
+            lastFrame = now;
             // Glow eases after the cursor (GSAP-style lag), no idle drift.
             pos.x += (target.x - pos.x) * 0.16;
             pos.y += (target.y - pos.y) * 0.16;
             glow.style.transform = 'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,0) translate(-50%,-50%)';
             if (!touching && now - lastMove > 2600) glow.style.opacity = '0';
-            // Sensor motion eases in/out and is smoothed like the cursor
-            // tilt, so the name glides with the phone instead of jittering.
-            sensorAmt += ((sensorOn ? 1 : 0) - sensorAmt) * 0.045;
+            // Shake energy bleeds away, so it takes a sustained hard
+            // shake — not one knock — to set the zoom off.
+            if (!zoom.active && shakeEnergy > 0) {
+              shakeEnergy *= Math.exp(-dtMs / 520);
+              if (shakeEnergy < 0.5) shakeEnergy = 0;
+            }
+            // Sensor motion eases in/out and is smoothed, so the name
+            // glides with the phone instead of jittering.
+            sensorAmt += ((sensorOn ? 1 : 0) - sensorAmt) * 0.08;
             ['x', 'y', 'rx', 'ry', 'rz'].forEach(function (k) {
               var goal = sensorOn ? sensorTarget[k] : 0;
-              sensorCur[k] += (goal - sensorCur[k]) * 0.07;
+              sensorCur[k] += (goal - sensorCur[k]) * 0.12;
             });
-            var px = active ? (pos.x / window.innerWidth - 0.5) * 10 : 0;
-            var py = active ? (pos.y / window.innerHeight - 0.5) * 8 : 0;
-            // The socials drift slightly against the name for depth.
-            px -= sensorCur.x * 0.28 * sensorAmt;
-            py -= sensorCur.y * 0.28 * sensorAmt;
-            heroInner.style.transform = 'translate3d(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px,0)';
+            var nx = clamp((pos.x / window.innerWidth - 0.5) * 2, -1, 1);
+            var ny = clamp((pos.y / window.innerHeight - 0.5) * 2, -1, 1);
+            var px = active ? nx * 16 : 0;
+            var py = active ? ny * 11 : 0;
+            // The socials drift against the name for depth.
+            px -= sensorCur.x * 0.5 * sensorAmt;
+            py -= sensorCur.y * 0.5 * sensorAmt;
             // The name keeps floating where it is — a slow wander that
             // ramps in on load and never snaps back to centre — while
-            // tilting slightly to face the cursor. The tilt follows the
-            // eased glow position, is capped at a few degrees, and
-            // relaxes back to flat when the cursor leaves or a touch ends.
+            // leaning and turning to follow the cursor around the
+            // screen. It relaxes back when the cursor leaves or a
+            // touch ends.
             floatAmt += (1 - floatAmt) * 0.008;
             var tiltTargetX = 0, tiltTargetY = 0;
             if (pointerPresent) {
-              var nx = Math.max(-1, Math.min(1, (pos.x / window.innerWidth - 0.5) * 2));
-              var ny = Math.max(-1, Math.min(1, (pos.y / window.innerHeight - 0.5) * 2));
-              tiltTargetY = nx * 8;
-              tiltTargetX = -ny * 6;
+              tiltTargetY = nx * 16;
+              tiltTargetX = -ny * 12;
             }
-            tiltX += (tiltTargetX - tiltX) * 0.055;
-            tiltY += (tiltTargetY - tiltY) * 0.055;
+            tiltX += (tiltTargetX - tiltX) * 0.085;
+            tiltY += (tiltTargetY - tiltY) * 0.085;
+            mouseCur.x += ((pointerPresent ? nx : 0) - mouseCur.x) * 0.065;
+            mouseCur.y += ((pointerPresent ? ny : 0) - mouseCur.y) * 0.065;
             var t = now / 1000;
             var dx = (Math.sin(t * 0.32) * 15 + Math.sin(t * 0.117 + 1.7) * 7) * floatAmt;
             var dy = (Math.cos(t * 0.24) * 10 + Math.sin(t * 0.171 + 0.6) * 5) * floatAmt;
             var rot = Math.sin(t * 0.19 + 0.4) * 0.65 * floatAmt;
-            // Tilting the phone slides and turns the name with it, on top
-            // of the idle float and cursor-facing tilt.
+            var scale = 1 + 0.03 * (1 - Math.min(1, Math.hypot(mouseCur.x, mouseCur.y)));
+            // The name travels with the cursor, and tilting the phone
+            // slides and turns it further, on top of the idle float.
+            dx += mouseCur.x * 48;
+            dy += mouseCur.y * 32;
             dx += sensorCur.x * sensorAmt;
             dy += sensorCur.y * sensorAmt;
             rot += sensorCur.rz * sensorAmt;
-            var totalTiltX = clamp(tiltX + sensorCur.rx * sensorAmt, -13, 13);
-            var totalTiltY = clamp(tiltY + sensorCur.ry * sensorAmt, -15, 15);
+            var totalTiltX = clamp(tiltX + sensorCur.rx * sensorAmt, -26, 26);
+            var totalTiltY = clamp(tiltY + sensorCur.ry * sensorAmt, -30, 30);
+            // Building shake: the name rattles harder and starts to
+            // smoke as it nears the threshold, so you can feel it coming.
+            var shakeRatio = clamp(shakeEnergy / SHAKE_THRESHOLD, 0, 1);
+            if (!zoom.active && shakeRatio > 0.04) {
+              var rattle = shakeRatio * 8;
+              dx += Math.sin(now * 0.085) * rattle;
+              dy += Math.cos(now * 0.11) * rattle * 0.7;
+              rot += Math.sin(now * 0.095) * shakeRatio * 2.4;
+              if (shakeRatio > 0.5 && Math.random() < 0.45) {
+                var wc = nameCentre();
+                spawnSmoke(wc.x, wc.y, 1, wc.w * 0.9, wc.h * 0.7, 40, 18);
+              }
+            }
+            // The zoom sequence: big shake with smoke, blast off the
+            // screen towards the viewer, a beat of empty smoke, then
+            // float back in from far away and land with a puff.
+            var zoomBlur = 0, zoomOpacity = 1;
+            var heroShakeX = 0, heroShakeY = 0;
+            var socialOpacity = null, socialScale = 1;
+            if (zoom.active) {
+              var ze = now - zoom.start;
+              var c;
+              if (ze < 650) {
+                var zp = ze / 650;
+                var amp = 7 + 27 * zp;
+                dx += Math.sin(now * 0.09) * amp + Math.sin(now * 0.157 + 1.3) * amp * 0.45;
+                dy += Math.cos(now * 0.113) * amp * 0.72;
+                rot += Math.sin(now * 0.101) * (2.5 + 6 * zp);
+                scale *= 1 + 0.05 * Math.sin(now * 0.13) * zp;
+                heroShakeX = Math.sin(now * 0.121) * 5 * zp;
+                heroShakeY = Math.cos(now * 0.143) * 4 * zp;
+                c = nameCentre();
+                spawnSmoke(c.x, c.y, 3, c.w * 0.95, c.h * 0.8, 55 + 130 * zp, 20 + 16 * zp);
+                socialOpacity = 1 - 0.25 * zp;
+              } else if (ze < 1200) {
+                var zp2 = (ze - 650) / 550;
+                var ease = zp2 * zp2 * zp2;
+                if (!zoom.burstDone) {
+                  zoom.burstDone = true;
+                  c = nameCentre();
+                  spawnSmoke(c.x, c.y, 54, c.w * 0.8, c.h * 0.7, 310, 30);
+                }
+                scale *= 1 + ease * 17;
+                zoomBlur = ease * 10;
+                zoomOpacity = 1 - clamp((zp2 - 0.5) / 0.5, 0, 1);
+                dy -= ease * 36;
+                rot += ease * 8;
+                heroShakeX = Math.sin(now * 0.14) * 3 * (1 - zp2);
+                heroShakeY = Math.cos(now * 0.16) * 2.5 * (1 - zp2);
+                socialOpacity = 0.75 - 0.55 * zp2;
+                socialScale = 1 - 0.1 * zp2;
+              } else if (ze < 1550) {
+                scale *= 18;
+                zoomOpacity = 0;
+                zoomBlur = 10;
+                socialOpacity = 0.2;
+                socialScale = 0.9;
+              } else if (ze < 2500) {
+                var zp3 = (ze - 1550) / 950;
+                var back = 1 + 2.2 * Math.pow(zp3 - 1, 3) + 1.2 * Math.pow(zp3 - 1, 2);
+                if (!zoom.landDone && zp3 > 0.8) {
+                  zoom.landDone = true;
+                  c = nameCentre();
+                  spawnSmoke(c.x, c.y + c.h * 0.32, 38, c.w * 0.85, c.h * 0.35, 215, 24);
+                }
+                scale *= Math.max(0.03, back);
+                zoomOpacity = clamp(zp3 * 3, 0, 1);
+                zoomBlur = (1 - zp3) * 8;
+                dy += (1 - zp3) * -30;
+                rot += (1 - zp3) * -9;
+                socialOpacity = 0.2 + 0.8 * zp3;
+                socialScale = 0.9 + 0.1 * zp3;
+              } else {
+                zoom.active = false;
+                zoom.cooldownUntil = now + 1300;
+                document.body.classList.remove('zooming');
+                nameFloat.style.filter = '';
+                nameFloat.style.opacity = '';
+                if (socialsEl) {
+                  // Their entrance animation (now switched off) was
+                  // what held them visible, so pin opacity back on.
+                  socialsEl.style.opacity = '1';
+                  socialsEl.style.transform = '';
+                }
+              }
+            }
+            heroInner.style.transform = 'translate3d(' + (px + heroShakeX).toFixed(2) + 'px,' + (py + heroShakeY).toFixed(2) + 'px,0)';
             nameFloat.style.transform =
               'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)' +
               ' rotateX(' + totalTiltX.toFixed(3) + 'deg)' +
               ' rotateY(' + totalTiltY.toFixed(3) + 'deg)' +
-              ' rotate(' + rot.toFixed(3) + 'deg)';
+              ' rotate(' + rot.toFixed(3) + 'deg)' +
+              ' scale(' + scale.toFixed(4) + ')';
+            if (zoom.active) {
+              nameFloat.style.filter = zoomBlur > 0.1 ? 'blur(' + zoomBlur.toFixed(1) + 'px)' : '';
+              nameFloat.style.opacity = zoomOpacity.toFixed(3);
+              if (socialsEl && socialOpacity !== null) {
+                socialsEl.style.opacity = socialOpacity.toFixed(3);
+                socialsEl.style.transform =
+                  'translateY(' + ((1 - socialScale) * 40).toFixed(1) + 'px)' +
+                  ' scale(' + socialScale.toFixed(3) + ')';
+              }
+            }
             // Fading trail: each segment thins and fades with age.
             ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx2d.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -469,6 +689,27 @@
                   ctx2d.stroke();
                 }
               }
+            }
+            // Smoke: soft puffs that billow out, rise and dissolve.
+            for (var s = smoke.length - 1; s >= 0; s--) {
+              var p = smoke[s];
+              var lifeP = (now - p.born) / p.life;
+              if (lifeP >= 1) { smoke.splice(s, 1); continue; }
+              p.x += (p.vx + Math.sin(now * 0.002 + p.seed) * 14) * dt;
+              p.y += p.vy * dt;
+              p.vx *= 1 - 0.9 * dt;
+              p.vy = p.vy * (1 - 0.7 * dt) - 16 * dt;
+              p.r += p.growth * dt;
+              var alpha = p.peak * Math.min(lifeP * 6, 1) * Math.pow(1 - lifeP, 1.25);
+              if (alpha <= 0.002) continue;
+              var grad = ctx2d.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+              grad.addColorStop(0, 'rgba(' + p.shade + ',' + p.shade + ',' + (p.shade + 6) + ',' + alpha.toFixed(3) + ')');
+              grad.addColorStop(0.55, 'rgba(' + p.shade + ',' + p.shade + ',' + (p.shade + 6) + ',' + (alpha * 0.45).toFixed(3) + ')');
+              grad.addColorStop(1, 'rgba(' + p.shade + ',' + p.shade + ',' + (p.shade + 6) + ',0)');
+              ctx2d.fillStyle = grad;
+              ctx2d.beginPath();
+              ctx2d.arc(p.x, p.y, p.r, 0, 6.2832);
+              ctx2d.fill();
             }
             requestAnimationFrame(loop);
           })(performance.now());
@@ -523,12 +764,29 @@
           clearTimer = setTimeout(clearSelection, 700);
         }, { passive: true });
         nameEl.addEventListener('pointercancel', clearSelection, { passive: true });
-        // --- Phone sensors (opt-in via the motion button) ---
+        // --- Phone/tablet sensors (opt-in via the motion button) ---
         var motionBtn = document.getElementById('motionBtn');
         var hasOrientation = 'DeviceOrientationEvent' in window;
-        var needsPermission = hasOrientation &&
+        var hasMotion = 'DeviceMotionEvent' in window;
+        var orientationNeedsPermission = hasOrientation &&
           typeof window.DeviceOrientationEvent.requestPermission === 'function';
-        var coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+        var motionNeedsPermission = hasMotion &&
+          typeof window.DeviceMotionEvent.requestPermission === 'function';
+        var needsPermission = orientationNeedsPermission || motionNeedsPermission;
+        var coarseMql = window.matchMedia('(pointer: coarse)');
+        // Phones and tablets only, never desktop: the primary pointer
+        // must be a finger (a touchscreen laptop's is still its mouse
+        // or trackpad), the device must actually have touch, and the
+        // screen's short side must be phone/tablet-sized rather than
+        // a monitor's. A CSS rule hides the pill on fine pointers too.
+        function isPhoneOrTablet() {
+          var shortSide = Math.min(
+            (window.screen && screen.width) || window.innerWidth,
+            (window.screen && screen.height) || window.innerHeight);
+          return coarseMql.matches &&
+            (navigator.maxTouchPoints || 0) > 0 &&
+            shortSide <= 1100;
+        }
         function onOrientation(e) {
           if (e.beta === null || e.gamma === null) return;
           // Calibrate: however the phone is held when motion turns on
@@ -554,46 +812,104 @@
           var sx = dGamma * Math.cos(rad) - dBeta * Math.sin(rad);
           var sy = dGamma * Math.sin(rad) + dBeta * Math.cos(rad);
           // Small dead zone so a still hand doesn't make the name tremble.
-          if (Math.abs(sx) < 1.2) sx = 0;
-          if (Math.abs(sy) < 1.2) sy = 0;
-          sensorTarget.x = clamp(sx * 0.55, -26, 26);
-          sensorTarget.y = clamp(sy * 0.42, -20, 20);
-          sensorTarget.ry = clamp(sx * 0.42, -13, 13);
-          sensorTarget.rx = clamp(-sy * 0.32, -11, 11);
-          // Facing a different way (compass heading) turns it a touch.
+          if (Math.abs(sx) < 0.7) sx = 0;
+          if (Math.abs(sy) < 0.7) sy = 0;
+          // Deliberately big: a modest tilt already sends the name
+          // travelling and turning across the screen.
+          sensorTarget.x = clamp(sx * 1.5, -72, 72);
+          sensorTarget.y = clamp(sy * 1.1, -54, 54);
+          sensorTarget.ry = clamp(sx * 0.85, -26, 26);
+          sensorTarget.rx = clamp(-sy * 0.65, -22, 22);
+          // Facing a different way (compass heading) twists it too.
           if (e.alpha !== null && e.alpha !== undefined) {
             var dAlpha = ((e.alpha - sensorBase.alpha + 540) % 360) - 180;
-            sensorTarget.rz = clamp(-dAlpha * 0.06, -5, 5);
+            sensorTarget.rz = clamp(-dAlpha * 0.12, -10, 10);
+          }
+        }
+        // Shake detection: hard acceleration builds energy faster than
+        // it decays (see the loop), so a proper shake — not walking,
+        // tilting or picking the phone up — crosses the threshold.
+        var gravityEst = null, lastMotionT = 0;
+        function onDeviceMotion(e) {
+          if (!sensorOn || zoom.active) return;
+          var mag = null;
+          var a = e.acceleration;
+          if (a && a.x !== null && a.x !== undefined) {
+            mag = Math.hypot(a.x, a.y, a.z);
+          } else if (e.accelerationIncludingGravity &&
+                     e.accelerationIncludingGravity.x !== null) {
+            var g = e.accelerationIncludingGravity;
+            if (!gravityEst) gravityEst = { x: g.x, y: g.y, z: g.z };
+            gravityEst.x += (g.x - gravityEst.x) * 0.08;
+            gravityEst.y += (g.y - gravityEst.y) * 0.08;
+            gravityEst.z += (g.z - gravityEst.z) * 0.08;
+            mag = Math.hypot(g.x - gravityEst.x, g.y - gravityEst.y, g.z - gravityEst.z);
+          }
+          if (mag === null) return;
+          var now = performance.now();
+          var dtScale = lastMotionT ? Math.min(now - lastMotionT, 60) / 16.7 : 1;
+          lastMotionT = now;
+          if (mag > 15) {
+            shakeEnergy += (mag - 15) * dtScale;
+            if (shakeEnergy >= SHAKE_THRESHOLD) triggerZoom();
           }
         }
         function setMotion(on) {
           sensorOn = on;
           sensorBase = null;
           sensorBaseCount = 0;
-          if (!on) sensorTarget = { x: 0, y: 0, rx: 0, ry: 0, rz: 0 };
-          if (on) window.addEventListener('deviceorientation', onOrientation);
-          else window.removeEventListener('deviceorientation', onOrientation);
+          gravityEst = null;
+          lastMotionT = 0;
+          if (!on) {
+            sensorTarget = { x: 0, y: 0, rx: 0, ry: 0, rz: 0 };
+            shakeEnergy = 0;
+          }
+          if (on) {
+            window.addEventListener('deviceorientation', onOrientation);
+            window.addEventListener('devicemotion', onDeviceMotion);
+          } else {
+            window.removeEventListener('deviceorientation', onOrientation);
+            window.removeEventListener('devicemotion', onDeviceMotion);
+          }
           motionBtn.setAttribute('aria-pressed', String(on));
           motionBtn.setAttribute('aria-label', on
             ? 'Turn off motion'
-            : 'Turn on motion — tilt your phone to move the name');
+            : 'Turn on motion — tilt your phone to move the name, shake it hard for a surprise');
         }
-        // Only offer it where sensors can actually drive the loop:
-        // touch devices (iOS asks permission, Android doesn't need to).
-        if (!reduced && hasOrientation && (needsPermission || coarsePointer)) {
-          motionBtn.hidden = false;
+        // Only offer it on phones/tablets where sensors can drive the
+        // loop (iOS asks permission, Android doesn't need to). If the
+        // device stops looking like one — mouse attached, resized to
+        // a big screen — the pill goes away and motion turns off.
+        if (!reduced && (hasOrientation || hasMotion)) {
+          var updateMotionVisibility = function () {
+            var show = isPhoneOrTablet();
+            motionBtn.hidden = !show;
+            if (!show && sensorOn) setMotion(false);
+          };
+          updateMotionVisibility();
+          window.addEventListener('resize', updateMotionVisibility);
+          if (coarseMql.addEventListener) {
+            coarseMql.addEventListener('change', updateMotionVisibility);
+          }
           motionBtn.addEventListener('click', function () {
             if (sensorOn) { setMotion(false); return; }
             if (needsPermission) {
-              // Must be called straight from this tap; iOS shows its
-              // prompt here and nowhere else. Denied = site as before.
-              window.DeviceOrientationEvent.requestPermission().then(function (state) {
-                if (state === 'granted') setMotion(true);
+              // Both requests fire straight from this tap so iOS shows
+              // its prompt here and nowhere else — orientation for the
+              // tilt, motion for the shake. Denied = site as before.
+              var requests = [];
+              if (orientationNeedsPermission) {
+                requests.push(window.DeviceOrientationEvent.requestPermission());
+              }
+              if (motionNeedsPermission) {
+                requests.push(window.DeviceMotionEvent.requestPermission());
+              }
+              Promise.all(requests.map(function (p) {
+                return p.catch(function () { return 'denied'; });
+              })).then(function (states) {
+                if (states.indexOf('granted') !== -1) setMotion(true);
                 else motionBtn.setAttribute('aria-label',
                   'Motion permission denied — tap to try again');
-              }).catch(function () {
-                motionBtn.setAttribute('aria-label',
-                  'Motion unavailable — tap to try again');
               });
             } else {
               setMotion(true);
