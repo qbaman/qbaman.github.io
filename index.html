@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="aman — projects and links." />
+    <link rel="icon" href="data:," />
+    <title>aman</title>
+    <style>
+      :root{
+        --bg:#000;--ink:#f4f4f2;--muted:#a8a8b0;--faint:#7c7c85;
+        --line:rgba(255,255,255,.12);--line-strong:rgba(255,255,255,.22);
+        --glass-soft:rgba(255,255,255,.06);--ease:cubic-bezier(.22,.8,.24,1);
+      }
+      *{box-sizing:border-box}
+      [hidden]{display:none !important}
+      html,body{height:100dvh;overflow:hidden}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:Arial,Helvetica,sans-serif;font-weight:700;
+        -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      a{color:inherit;text-decoration:none}
+      button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2rem}
+      ::selection{background:#f4f4f2;color:#000}
+      :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
+      .cursor-glow{
+        position:fixed;left:0;top:0;z-index:24;pointer-events:none;
+        width:150px;height:150px;border-radius:50%;
+        background:radial-gradient(circle, rgba(255,255,255,.16) 0%, rgba(255,255,255,.07) 32%, rgba(255,255,255,.02) 55%, transparent 72%);
+        opacity:0;will-change:transform,opacity;transition:opacity .45s ease;
+      }
+      .cursor-trail{
+        position:fixed;inset:0;z-index:23;pointer-events:none;display:block;
+      }
+      .corner-btn{
+        position:fixed;top:16px;z-index:30;width:52px;height:52px;border-radius:50%;
+        display:grid;place-items:center;border:1px solid var(--line-strong);
+        background:rgba(255,255,255,.04);
+        backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+        transition:background .3s ease,border-color .3s ease,transform .3s ease,color .3s ease;
+      }
+      .corner-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.38)}
+      .corner-btn:active{transform:scale(.96)}
+      .menu-btn{right:16px}
+      .menu-btn .bars{position:relative;width:20px;height:12px}
+      .menu-btn .bars span{
+        position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:var(--ink);
+        transition:transform .45s var(--ease),top .45s var(--ease),width .45s var(--ease);
+      }
+      .menu-btn .bars span:first-child{top:0}
+      .menu-btn .bars span:last-child{top:10px;width:68%}
+      .menu-btn[aria-expanded="true"] .bars span:first-child{top:5px;transform:rotate(45deg)}
+      .menu-btn[aria-expanded="true"] .bars span:last-child{top:5px;width:100%;transform:rotate(-45deg)}
+      .sound-btn{left:16px;color:var(--muted)}
+      .sound-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .sound-btn .waves{opacity:0;transition:opacity .25s ease}
+      .sound-btn .slash{opacity:1;transition:opacity .25s ease}
+      .sound-btn[aria-pressed="true"]{color:var(--ink);border-color:rgba(255,255,255,.42)}
+      .sound-btn[aria-pressed="true"] .waves{opacity:1}
+      .sound-btn[aria-pressed="true"] .slash{opacity:0}
+      .hero{
+        position:relative;z-index:1;height:100dvh;overflow:hidden;
+        display:grid;place-items:center;text-align:center;padding:24px;
+      }
+      .hero-inner{display:flex;flex-direction:column;align-items:center;will-change:transform;margin-left:clamp(0px,7vw,110px)}
+      h1{
+        font-weight:700;font-size:clamp(84px,19vw,168px);line-height:.95;letter-spacing:-.045em;
+        margin:0;display:flex;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em;
+      }
+      h1 .ch{display:inline-block;will-change:transform}
+      .socials{display:flex;gap:8px;margin-top:30px}
+      .social{
+        width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+        color:var(--muted);border:1px solid transparent;
+        transition:color .3s ease,background .3s ease,border-color .3s ease,transform .45s var(--ease);
+      }
+      .social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .social:hover{color:var(--ink);background:var(--glass-soft);border-color:var(--line-strong);transform:translateY(-3px)}
+      @media (prefers-reduced-motion:no-preference){
+        h1 .ch{transform:translateY(112%);animation:ch-in 1.15s var(--ease) forwards}
+        h1 .ch:nth-child(1){animation-delay:.12s}
+        h1 .ch:nth-child(2){animation-delay:.22s}
+        h1 .ch:nth-child(3){animation-delay:.32s}
+        h1 .ch:nth-child(4){animation-delay:.42s}
+        @keyframes ch-in{to{transform:translateY(0)}}
+        .socials{opacity:0;transform:translateY(16px);animation:rise-in .9s var(--ease) .72s forwards}
+        .corner-btn{opacity:0;animation:fade-in .9s ease .85s forwards}
+        @keyframes rise-in{to{opacity:1;transform:none}}
+        @keyframes fade-in{to{opacity:1}}
+        .name-float{animation:name-float 8s ease-in-out 1.6s infinite alternate}
+        @keyframes name-float{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+      }
+      .overlay{position:fixed;inset:0;z-index:20;overflow:hidden}
+      .backdrop{
+        position:absolute;inset:0;background:rgba(0,0,0,.62);
+        backdrop-filter:blur(22px) saturate(1.1);-webkit-backdrop-filter:blur(22px) saturate(1.1);
+        opacity:0;transition:opacity .55s ease;
+      }
+      .panel{
+        position:absolute;top:0;right:0;bottom:0;width:min(560px,100vw);
+        display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none;
+        opacity:0;transform:translateX(48px);
+        transition:opacity .6s var(--ease),transform .6s var(--ease);
+        overflow:hidden;text-align:right;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      .overlay.open .backdrop{opacity:1}
+      .overlay.open .panel{opacity:1;transform:none}
+      .panel-head{
+        display:flex;align-items:center;justify-content:flex-end;gap:14px;
+        padding:26px 86px 0 34px;flex:none;min-height:72px;
+      }
+      .panel-kicker{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin:0}
+      .icon-btn{
+        width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+        border:1px solid var(--line);color:var(--muted);font-size:17px;line-height:1;
+        transition:background .3s ease,color .3s ease,border-color .3s ease,transform .45s var(--ease);
+      }
+      .icon-btn:hover{background:var(--glass-soft);color:var(--ink);border-color:var(--line-strong);transform:translateX(-3px)}
+      .panel-body{overflow:hidden;padding:12px 40px 34px}
+      .view{display:none}
+      .view.active{display:block}
+      @media (prefers-reduced-motion:no-preference){
+        .view.active .stagger{opacity:0;transform:translateX(44px);animation:item-in .85s var(--ease) forwards}
+        .view.active .stagger:nth-child(1){animation-delay:.08s}
+        .view.active .stagger:nth-child(2){animation-delay:.18s}
+        .view.active .stagger:nth-child(3){animation-delay:.28s}
+        .view.active .stagger:nth-child(4){animation-delay:.38s}
+        @keyframes item-in{to{opacity:1;transform:none}}
+        .view.active .view-title{opacity:0;transform:translateX(44px);animation:item-in .85s var(--ease) .04s forwards}
+      }
+      .menu-list{list-style:none;margin:16px 0 0;padding:0}
+      .menu-item{border-top:1px solid var(--line);transition:opacity .45s ease}
+      .menu-item:last-child{border-bottom:1px solid var(--line)}
+      .menu-list:has(.menu-link:hover) .menu-item:not(:hover){opacity:.32}
+      .menu-link{
+        width:100%;display:flex;align-items:baseline;justify-content:flex-end;gap:16px;text-align:right;
+        padding:26px 4px;min-height:44px;
+      }
+      .menu-link .label{
+        font-weight:700;font-size:clamp(36px,8vw,48px);line-height:1.02;letter-spacing:-.03em;
+        text-shadow:0 2px 28px rgba(0,0,0,.5);transition:transform .55s var(--ease);
+      }
+      .menu-link .hint{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:7px;letter-spacing:0}
+      .menu-link .arr{font-size:20px;color:var(--faint);transition:transform .45s var(--ease),color .3s ease}
+      .menu-link:hover .label{transform:translateX(-8px)}
+      .menu-link:hover .arr{transform:translate(3px,-3px);color:var(--ink)}
+      .menu-soon{display:flex;align-items:baseline;justify-content:flex-end;gap:16px;padding:26px 4px;color:var(--faint)}
+      .menu-soon .label{font-weight:700;font-size:clamp(36px,8vw,48px);line-height:1.02;letter-spacing:-.03em}
+      .soon-tag{
+        font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+        border:1px solid var(--line);border-radius:999px;padding:5px 10px;line-height:1;
+      }
+      .view h2{
+        font-weight:700;font-size:clamp(38px,9vw,52px);letter-spacing:-.03em;line-height:1.02;
+        margin:18px 0 0;text-shadow:0 2px 28px rgba(0,0,0,.5);text-align:right;
+      }
+      .project-list{list-style:none;margin:28px 0 0;padding:0}
+      .project{border-top:1px solid var(--line);transition:opacity .45s ease}
+      .project:last-child{border-bottom:1px solid var(--line)}
+      .project a{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:26px 4px;align-items:start;text-align:right}
+      .p-body{transition:transform .55s var(--ease)}
+      .project a:hover .p-body{transform:translateX(-8px)}
+      .project a:hover .p-title{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+      .project a:hover .p-arrow{transform:translate(3px,-3px);color:var(--ink)}
+      .p-title{display:block;font-weight:700;font-size:27px;line-height:1.12;letter-spacing:-.02em}
+      .p-desc{display:block;margin-top:7px;color:var(--muted);font-size:15.5px;font-weight:400;line-height:1.55}
+      .p-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;justify-content:flex-end}
+      .tag{
+        font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);
+        border:1px solid var(--line-strong);border-radius:999px;padding:5px 10px;line-height:1;
+      }
+      .tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d8d8d0;margin-right:7px;vertical-align:1px}
+      .p-arrow{font-size:19px;color:var(--faint);padding-top:5px;transition:transform .45s var(--ease),color .3s ease}
+      .more-wrap{text-align:right}
+      .more-link{
+        display:inline-flex;align-items:center;gap:8px;margin-top:24px;min-height:44px;
+        padding:10px 4px;color:var(--muted);font-size:15px;font-weight:700;
+        transition:color .3s ease,transform .55s var(--ease);
+      }
+      .more-link:hover{color:var(--ink);transform:translateX(-6px);text-decoration:underline;text-underline-offset:5px}
+      @media (max-width:560px){
+        .panel{width:100vw}
+        .hero-inner{margin-left:0}
+        .panel-head{padding:22px 82px 0 84px}
+        .panel-body{padding:8px 26px 28px}
+        .socials{margin-top:26px}
+        .cursor-glow{width:120px;height:120px}
+      }
+      @media (max-height:560px){
+        h1{font-size:clamp(56px,16vh,96px)}
+        .socials{margin-top:16px}
+        .menu-link,.menu-soon{padding:16px 4px}
+        .menu-link .label,.menu-soon .label{font-size:32px}
+        .view h2{font-size:34px;margin-top:8px}
+        .project a{padding:16px 4px}
+        .panel-head{min-height:60px;padding-top:16px}
+      }
+      @media (prefers-reduced-motion:reduce){
+        .backdrop,.panel,.menu-btn .bars span,.menu-link .label,.menu-link .arr,.cursor-glow,
+        .p-body,.p-arrow,.more-link,.social,.icon-btn{transition:none}
+      }
+    </style>
+  </head>
+  <body>
+    <canvas class="cursor-trail" id="cursorTrail" aria-hidden="true"></canvas>
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+    <button class="corner-btn sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn ambient sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4z"/>
+        <path class="waves" d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>
+        <line class="slash" x1="16" y1="9" x2="21" y2="15"/>
+        <line class="slash" x1="21" y1="9" x2="16" y2="15"/>
+      </svg>
+    </button>
+    <button class="corner-btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="Open menu">
+      <span class="bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
+    <main class="hero">
+      <div class="hero-inner" id="heroInner">
+        <div class="name-float">
+          <h1 aria-label="aman"><span class="ch" aria-hidden="true">a</span><span class="ch" aria-hidden="true">m</span><span class="ch" aria-hidden="true">a</span><span class="ch" aria-hidden="true">n</span></h1>
+        </div>
+        <nav class="socials" aria-label="Social links">
+          <a class="social" href="https://www.instagram.com/qb.aman" target="_blank" rel="noopener noreferrer" aria-label="Instagram — @qb.aman">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+          <a class="social" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer" aria-label="GitHub — @qbaman">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          </a>
+        </nav>
+      </div>
+    </main>
+    <div class="overlay" id="overlay" hidden>
+      <div class="backdrop" id="backdrop"></div>
+      <section class="panel" role="dialog" aria-modal="true" aria-label="Menu" id="panel">
+        <div class="panel-head">
+          <button class="icon-btn" id="backBtn" type="button" aria-label="Back to menu" hidden>←</button>
+          <p class="panel-kicker" id="panelKicker">Menu</p>
+        </div>
+        <div class="panel-body" id="panelBody">
+          <div class="view active" data-view="menu">
+            <ul class="menu-list">
+              <li class="menu-item">
+                <button class="menu-link stagger" type="button" data-open="projects">
+                  <span class="label">Projects<span class="hint">Things I&rsquo;m building</span></span>
+                  <span class="arr" aria-hidden="true">↗</span>
+                </button>
+              </li>
+              <li class="menu-item">
+                <div class="menu-soon stagger" aria-hidden="true">
+                  <span class="label">About</span>
+                  <span class="soon-tag">Soon</span>
+                </div>
+              </li>
+              <li class="menu-item">
+                <div class="menu-soon stagger" aria-hidden="true">
+                  <span class="label">More</span>
+                  <span class="soon-tag">Soon</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="view" data-view="projects">
+            <h2 class="view-title">Projects</h2>
+            <ol class="project-list">
+              <li class="project">
+                <a class="stagger" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">
+                  <span class="p-body">
+                    <span class="p-title">Location Lab</span>
+                    <span class="p-desc">iOS location changer.</span>
+                    <span class="p-tags"><span class="tag">In progress</span></span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            </ol>
+            <div class="more-wrap">
+              <a class="more-link stagger" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">More on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      (function () {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var glow = document.getElementById('cursorGlow');
+        var canvas = document.getElementById('cursorTrail');
+        var heroInner = document.getElementById('heroInner');
+        if (!reduced && canvas.getContext) {
+          var ctx2d = canvas.getContext('2d');
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          function sizeCanvas() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(window.innerWidth * dpr);
+            canvas.height = Math.round(window.innerHeight * dpr);
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+          }
+          sizeCanvas();
+          window.addEventListener('resize', sizeCanvas);
+          var pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+          var target = { x: pos.x, y: pos.y };
+          var points = [];
+          var LIFE = 620; // ms a trail point lives before fully fading
+          var active = false, touching = false, lastMove = 0;
+          function addPoint(x, y) {
+            var last = points[points.length - 1];
+            if (last && Math.hypot(x - last.x, y - last.y) < 3) return;
+            points.push({ x: x, y: y, t: performance.now() });
+            if (points.length > 90) points.splice(0, points.length - 90);
+          }
+          function onPointer(e) {
+            target.x = e.clientX; target.y = e.clientY;
+            active = true; lastMove = performance.now();
+            glow.style.opacity = '1';
+            addPoint(e.clientX, e.clientY);
+          }
+          document.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch' && !touching) return;
+            onPointer(e);
+          }, { passive: true });
+          document.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'touch') touching = true;
+            // Snap the glow to the finger/cursor so it never flies across the screen.
+            pos.x = e.clientX; pos.y = e.clientY;
+            onPointer(e);
+          }, { passive: true });
+          function endTouch(e) {
+            if (e.pointerType === 'touch') {
+              touching = false;
+              glow.style.opacity = '0';
+            }
+          }
+          document.addEventListener('pointerup', endTouch, { passive: true });
+          document.addEventListener('pointercancel', endTouch, { passive: true });
+          document.addEventListener('pointerleave', function () {
+            active = false;
+            glow.style.opacity = '0';
+          });
+          (function loop(now) {
+            // Glow eases after the cursor (GSAP-style lag), no idle drift.
+            pos.x += (target.x - pos.x) * 0.16;
+            pos.y += (target.y - pos.y) * 0.16;
+            glow.style.transform = 'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,0) translate(-50%,-50%)';
+            if (!touching && now - lastMove > 2600) glow.style.opacity = '0';
+            var px = active ? (pos.x / window.innerWidth - 0.5) * 10 : 0;
+            var py = active ? (pos.y / window.innerHeight - 0.5) * 8 : 0;
+            heroInner.style.transform = 'translate3d(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px,0)';
+            // Fading trail: each segment thins and fades with age.
+            ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx2d.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            while (points.length && now - points[0].t > LIFE) points.shift();
+            if (points.length > 1) {
+              ctx2d.lineCap = 'round';
+              ctx2d.lineJoin = 'round';
+              for (var pass = 0; pass < 2; pass++) {
+                for (var i = 1; i < points.length; i++) {
+                  var a = points[i - 1], b = points[i];
+                  var age = (now - b.t) / LIFE;
+                  if (age >= 1) continue;
+                  var fade = 1 - age;
+                  fade = fade * fade;
+                  ctx2d.beginPath();
+                  ctx2d.moveTo(a.x, a.y);
+                  ctx2d.lineTo(b.x, b.y);
+                  if (pass === 0) {
+                    ctx2d.strokeStyle = 'rgba(255,255,255,' + (0.05 * fade).toFixed(3) + ')';
+                    ctx2d.lineWidth = 16 * fade + 2;
+                  } else {
+                    ctx2d.strokeStyle = 'rgba(255,255,255,' + (0.38 * fade).toFixed(3) + ')';
+                    ctx2d.lineWidth = 2.2 * fade + 0.4;
+                  }
+                  ctx2d.stroke();
+                }
+              }
+            }
+            requestAnimationFrame(loop);
+          })(performance.now());
+        }
+        var soundBtn = document.getElementById('soundBtn');
+        var audio = null;
+        function buildAudio() {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          var ctx = new Ctx();
+          var master = ctx.createGain(); master.gain.value = 0;
+          var filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass'; filter.frequency.value = 480; filter.Q.value = 0.4;
+          filter.connect(master); master.connect(ctx.destination);
+          [[110, 0.02], [164.81, 0.013], [220, 0.009], [329.63, 0.004]].forEach(function (pair) {
+            var osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = pair[0];
+            var g = ctx.createGain(); g.gain.value = pair[1];
+            osc.connect(g); g.connect(filter); osc.start();
+          });
+          var lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
+          var lfoGain = ctx.createGain(); lfoGain.gain.value = 150;
+          lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
+          return { ctx: ctx, master: master };
+        }
+        soundBtn.addEventListener('click', function () {
+          var on = soundBtn.getAttribute('aria-pressed') !== 'true';
+          if (on && !audio) audio = buildAudio();
+          if (!audio) return;
+          var t = audio.ctx.currentTime;
+          if (on) {
+            audio.ctx.resume();
+            audio.master.gain.cancelScheduledValues(t);
+            audio.master.gain.setValueAtTime(audio.master.gain.value, t);
+            audio.master.gain.linearRampToValueAtTime(1, t + 1.6);
+          } else {
+            audio.master.gain.cancelScheduledValues(t);
+            audio.master.gain.setValueAtTime(audio.master.gain.value, t);
+            audio.master.gain.linearRampToValueAtTime(0, t + 0.7);
+            setTimeout(function () {
+              if (soundBtn.getAttribute('aria-pressed') !== 'true') audio.ctx.suspend();
+            }, 800);
+          }
+          soundBtn.setAttribute('aria-pressed', String(on));
+          soundBtn.setAttribute('aria-label', on ? 'Turn ambient sound off' : 'Turn ambient sound on');
+        });
+        var overlay = document.getElementById('overlay');
+        var backdrop = document.getElementById('backdrop');
+        var panel = document.getElementById('panel');
+        var kicker = document.getElementById('panelKicker');
+        var menuBtn = document.getElementById('menuBtn');
+        var backBtn = document.getElementById('backBtn');
+        var views = panel.querySelectorAll('.view');
+        var titles = { menu: 'Menu', projects: 'Projects' };
+        var current = 'menu', closeTimer = null;
+        function showView(name, focusFirst) {
+          current = name;
+          views.forEach(function (v) {
+            var isActive = v.getAttribute('data-view') === name;
+            v.classList.toggle('active', isActive);
+            if (isActive && !reduced) {
+              v.querySelectorAll('.stagger, .view-title').forEach(function (el) {
+                el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+              });
+            }
+          });
+          kicker.textContent = titles[name] || 'Menu';
+          panel.setAttribute('aria-label', titles[name] || 'Menu');
+          backBtn.hidden = name === 'menu';
+          if (focusFirst) {
+            var targetEl = name === 'menu' ? panel.querySelector('.menu-link') : backBtn;
+            if (targetEl) targetEl.focus({ preventScroll: true });
+          }
+        }
+        function openOverlay() {
+          if (!overlay.hidden) return;
+          clearTimeout(closeTimer);
+          overlay.hidden = false;
+          showView('menu', false);
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { overlay.classList.add('open'); });
+          });
+          menuBtn.setAttribute('aria-expanded', 'true');
+          menuBtn.setAttribute('aria-label', 'Close menu');
+          var first = panel.querySelector('.menu-link');
+          if (first) first.focus({ preventScroll: true });
+        }
+        function closeOverlay() {
+          if (overlay.hidden) return;
+          overlay.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.setAttribute('aria-label', 'Open menu');
+          menuBtn.focus({ preventScroll: true });
+          closeTimer = setTimeout(function () { overlay.hidden = true; }, 620);
+        }
+        menuBtn.addEventListener('click', function () {
+          if (overlay.hidden) openOverlay(); else closeOverlay();
+        });
+        backdrop.addEventListener('click', closeOverlay);
+        backBtn.addEventListener('click', function () { showView('menu', true); });
+        panel.querySelectorAll('[data-open]').forEach(function (btn) {
+          btn.addEventListener('click', function () { showView(btn.getAttribute('data-open'), true); });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (overlay.hidden) return;
+          if (e.key === 'Escape') {
+            if (current !== 'menu') showView('menu', true); else closeOverlay();
+          }
+          if (e.key === 'Tab') {
+            var focusables = [soundBtn, menuBtn].concat(Array.prototype.filter.call(
+              panel.querySelectorAll('a[href], button:not([hidden])'),
+              function (el) { return el.offsetParent !== null; }
+            ));
+            if (!focusables.length) return;
+            var first = focusables[0], last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
