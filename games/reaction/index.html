@@ -118,7 +118,7 @@
       .back {
         position: absolute;
         top: calc(10px + env(safe-area-inset-top, 0px));
-        left: calc(10px + env(safe-area-inset-left, 0px));
+        left: calc(58px + env(safe-area-inset-left, 0px));
         z-index: 10;
         display: inline-flex;
         align-items: center;
@@ -258,9 +258,11 @@
         .backdrop, .panel, .menu-btn, .menu-link .label, .menu-link .arr { transition: none; }
       }
     </style>
+    <link rel="stylesheet" href="/theme.css" />
+    <script defer src="/ambient.js"></script>
   </head>
   <body>
-    <a class="back" href="/games/" id="back">&larr;&nbsp;minigames</a>
+    <a class="back" href="/games/" id="back">&larr;&nbsp;games</a>
 
     <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="menu"><span class="line line-top" aria-hidden="true"></span><span class="line line-bottom" aria-hidden="true"></span></button>
 
@@ -272,25 +274,25 @@
             <li class="menu-item">
               <a class="menu-link" href="/">
                 <span class="label">home</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="menu-item">
               <a class="menu-link" href="/#socials">
                 <span class="label">socials</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="menu-item">
               <a class="menu-link" href="/#projects">
                 <span class="label">projects</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="menu-item">
               <a class="menu-link" href="/games/">
-                <span class="label">minigames</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="label">games</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="menu-item">
@@ -343,7 +345,7 @@
           state = 'idle';
           document.body.classList.remove('ready');
           render(
-            '<h1 class="glow">reaction</h1>' +
+            '<h1 class="glow float-title">reaction</h1>' +
             '<p class="sub">wait for the flash, then tap as fast as you can.<br>tap anywhere to start</p>'
           );
         }
@@ -469,7 +471,7 @@
           }
           if (e.code === 'Space' || e.code === 'Enter') {
             // let the focused menu/back control activate natively
-            if (document.activeElement === menuBtn || document.activeElement === back) return;
+            if (e.target.closest('a, button')) return;
             e.preventDefault();
             tap();
           }

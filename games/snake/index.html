@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="snake — a minigame on qbaman.xyz" />
+    <meta name="description" content="snake — a game on qbaman.xyz" />
     <link rel="icon" href="data:," />
     <title>snake — qbaman</title>
     <style>
@@ -311,7 +311,7 @@
       /* keep the scores clear of the fixed menu button on narrow screens */
       @media (max-width: 760px) {
         .topbar {
-          padding-right: 60px;
+          padding-inline: 54px;
         }
         .scores {
           gap: 16px;
@@ -510,12 +510,14 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="/theme.css" />
+    <script defer src="/ambient.js"></script>
   </head>
   <body>
     <div class="page">
       <header class="topbar">
-        <a class="back" href="/games/" aria-label="back to minigames">
-          <span class="arrow" aria-hidden="true">&larr;</span>minigames
+        <a class="back" href="/games/" aria-label="back to games">
+          <span class="arrow" aria-hidden="true">&larr;</span>games
         </a>
         <div class="scores" aria-live="polite">
           <div>
@@ -533,7 +535,7 @@
         <canvas id="board" role="img" aria-label="snake game board"></canvas>
 
         <div class="overlay" id="overlay">
-          <h1 id="overlayTitle">snake</h1>
+          <h1 class="float-title" id="overlayTitle">snake</h1>
           <p class="sub" id="overlaySub"></p>
           <button class="play-btn" id="playBtn" type="button">play</button>
         </div>
@@ -576,25 +578,25 @@
             <li class="site-menu-item">
               <a class="site-menu-link" href="/">
                 <span class="label">home</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="site-menu-item">
               <a class="site-menu-link" href="/#socials">
                 <span class="label">socials</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="site-menu-item">
               <a class="site-menu-link" href="/#projects">
                 <span class="label">projects</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="site-menu-item">
               <a class="site-menu-link" href="/games/">
-                <span class="label">minigames</span>
-                <span class="arr" aria-hidden="true">&#8599;</span>
+                <span class="label">games</span>
+                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
               </a>
             </li>
             <li class="site-menu-item">

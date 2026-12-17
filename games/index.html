@@ -53,23 +53,6 @@
           max(env(safe-area-inset-left, 0px), 24px);
       }
 
-      .back {
-        display: inline-flex;
-        align-items: center;
-        font-size: 17px;
-        letter-spacing: .02em;
-        padding: 10px 4px 10px 0;
-        min-height: 44px;
-        color: rgba(255,255,255,.75);
-        text-shadow: 0 0 12px rgba(255,255,255,.35);
-        transition: color .2s ease, text-shadow .2s ease;
-      }
-      .back:hover, .back:focus-visible {
-        color: #fff;
-        text-shadow: 0 0 18px rgba(255,255,255,.7), 0 0 3px rgba(255,255,255,.9);
-        outline: none;
-      }
-
       /* site menu, fixed so it stays on screen while the grid scrolls */
       body.menu-open { overflow: hidden; }
       /* circular icon button, same as the homepage: white ring, two
@@ -221,16 +204,11 @@
       }
 
       h1 {
-        margin: 4px 0 0;
+        margin: 48px 0 0;
         font-size: clamp(56px, 14vw, 110px);
         line-height: .95;
         letter-spacing: -.03em;
         text-shadow: 0 0 26px rgba(255,255,255,.38), 0 0 4px rgba(255,255,255,.65);
-        animation: float 6s ease-in-out infinite;
-      }
-      @keyframes float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-7px); }
       }
 
       .grid {
@@ -311,11 +289,7 @@
         box-shadow: 0 0 12px rgba(255,255,255,.14), inset 0 0 8px rgba(255,255,255,.06);
         white-space: nowrap;
       }
-      .card .best.empty {
-        color: rgba(255,255,255,.38);
-        border-color: rgba(255,255,255,.16);
-        box-shadow: none;
-      }
+      .card .best:empty { display: none; }
       .card .arrow {
         position: absolute;
         top: clamp(14px, 3.5vw, 22px);
@@ -356,7 +330,6 @@
         .card { aspect-ratio: 1 / 1.04; }
       }
       @media (prefers-reduced-motion: reduce) {
-        h1 { animation: none; }
         .card, .motif svg, .card .arrow, #glow, .menu-btn, .menu-btn .bars span, .menu-backdrop,
         .menu-panel, .menu-item, .menu-link .label, .menu-link .arr { transition: none; }
         a.card:hover, a.card:focus-visible { transform: none; }
@@ -364,6 +337,8 @@
         .menu-link:hover .arr, .menu-link:focus-visible .arr { transform: none; }
       }
     </style>
+    <link rel="stylesheet" href="/theme.css" />
+    <script defer src="/ambient.js"></script>
   </head>
   <body>
     <div id="glow" aria-hidden="true"></div>
@@ -379,19 +354,19 @@
               <li class="menu-item">
                 <a class="menu-link" href="/">
                   <span class="label">home</span>
-                  <span class="arr" aria-hidden="true">&#8599;</span>
+                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
               </li>
               <li class="menu-item">
                 <a class="menu-link" href="/#socials">
                   <span class="label">socials</span>
-                  <span class="arr" aria-hidden="true">&#8599;</span>
+                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
               </li>
               <li class="menu-item">
                 <a class="menu-link" href="/#projects">
                   <span class="label">projects</span>
-                  <span class="arr" aria-hidden="true">&#8599;</span>
+                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
               </li>
               <li class="menu-item">
@@ -407,13 +382,11 @@
     </div>
 
     <main>
-      <a class="back" href="/">&#8592; aman</a>
-
-      <h1>games</h1>
+      <h1 class="float-title">games</h1>
 
       <nav class="grid" aria-label="games">
         <a class="card" href="/games/snake/">
-          <span class="arrow" aria-hidden="true">&#8599;</span>
+          <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
           <span class="motif" aria-hidden="true">
             <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 74 H62 V50 H34 V26 H78" stroke-width="9"/>
@@ -423,11 +396,11 @@
           </span>
           <span class="name">snake</span>
           <span class="desc">eat, grow, don't hit yourself.</span>
-          <span class="best empty" data-best="qbaman-best-snake" data-unit="">no score yet</span>
+          <span class="best" data-best="qbaman-best-snake" data-unit=""></span>
         </a>
 
         <a class="card" href="/games/reaction/">
-          <span class="arrow" aria-hidden="true">&#8599;</span>
+          <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
           <span class="motif" aria-hidden="true">
             <svg viewBox="0 0 120 90" fill="#fff">
               <path d="M70 4 L34 52 H56 L46 86 L88 36 H64 Z"/>
@@ -435,11 +408,11 @@
           </span>
           <span class="name">reaction</span>
           <span class="desc">wait for the flash, tap as fast as you can.</span>
-          <span class="best empty" data-best="qbaman-best-reaction" data-unit="ms">no score yet</span>
+          <span class="best" data-best="qbaman-best-reaction" data-unit="ms"></span>
         </a>
 
         <a class="card" href="/games/aim/">
-          <span class="arrow" aria-hidden="true">&#8599;</span>
+          <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
           <span class="motif" aria-hidden="true">
             <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round">
               <circle cx="60" cy="45" r="34" stroke-width="5"/>
@@ -450,7 +423,7 @@
           </span>
           <span class="name">aim trainer</span>
           <span class="desc">30 seconds, hit the targets.</span>
-          <span class="best empty" data-best="qbaman-best-aim" data-unit=" hits">no score yet</span>
+          <span class="best" data-best="qbaman-best-aim" data-unit=" hits"></span>
         </a>
 
         <div class="card soon" aria-hidden="true">
@@ -519,13 +492,12 @@
         for (var i = 0; i < pills.length; i++) {
           var value = readBest(pills[i].getAttribute('data-best'));
           if (value === null || value === '' || value === '0' && pills[i].getAttribute('data-unit') === 'ms') {
-            continue; // keep "no score yet"
+            continue;
           }
           var unit = pills[i].getAttribute('data-unit') || '';
           // only append the unit to a plain number
           var shown = /^\d+(\.\d+)?$/.test(value) ? value + unit : value;
           pills[i].textContent = 'best: ' + shown;
-          pills[i].classList.remove('empty');
         }
 
         // cursor glow, desktop only in practice (no hover on touch)

@@ -1,0 +1,68 @@
+.sound-btn {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  left: max(16px, env(safe-area-inset-left, 0px));
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: #000;
+  color: #c6c6cd;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .35s, border-color .35s, color .35s;
+}
+.sound-btn:hover { background: #161616; }
+.sound-btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.sound-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sound-btn[aria-pressed="true"] { color: #fff; border-color: rgba(255,255,255,.42); }
+.sound-btn[aria-pressed="true"] .slash,
+.sound-btn[aria-pressed="false"] .waves { opacity: 0; }
+
+/* Keep play surfaces and timing cues still. Translate separately from hover transforms. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes drift {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 var(--lift, -4px); }
+  }
+  .float-title { --lift: -6px; animation: drift 6s ease-in-out infinite; }
+  .float-title + p, .grid .card { animation: drift 7s ease-in-out infinite; }
+  .grid .card:nth-child(3n + 2) { animation-delay: -2.3s; }
+  .grid .card:nth-child(3n) { animation-delay: -4.6s; }
+  .grid .card.soon { --lift: -3px; animation-duration: 8s; }
+  .grid .card:is(:hover, :focus-visible) { animation-play-state: paused; }
+}
+
+/* Draw the diagonal arrow even when the system font lacks the glyph. */
+.diagonal {
+  display: inline-block;
+  width: .62em;
+  height: .62em;
+  vertical-align: .04em;
+  border-top: .1em solid;
+  border-right: .1em solid;
+  position: relative;
+}
+.diagonal::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 140%;
+  height: .1em;
+  background: currentColor;
+  transform-origin: right top;
+  transform: rotate(-45deg);
+}

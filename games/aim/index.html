@@ -61,6 +61,7 @@
       }
 
       .back {
+        margin-left: 52px;
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -598,11 +599,13 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="/theme.css" />
+    <script defer src="/ambient.js"></script>
   </head>
   <body>
     <div class="app">
       <header>
-        <a class="back" href="/games/"><span aria-hidden="true">←</span> minigames</a>
+        <a class="back" href="/games/"><span aria-hidden="true">←</span> games</a>
         <div class="header-right">
           <div class="best">best <strong id="bestValue">0</strong></div>
           <button class="menu-btn" id="menuBtn" type="button" aria-label="menu" aria-expanded="false" aria-controls="menuOverlay"><span class="menu-line menu-line-top" aria-hidden="true"></span><span class="menu-line menu-line-bottom" aria-hidden="true"></span></button>
@@ -637,14 +640,14 @@
 
         <div class="overlay" id="overlay">
           <div class="panel" id="startPanel">
-            <h1>aim trainer</h1>
+            <h1 class="float-title">aim trainer</h1>
             <p>30 seconds. tap every target before it shrinks away.</p>
             <p class="best-line" id="startBest" hidden>best so far: <strong>0</strong> hits</p>
             <button class="start-btn" id="startBtn" type="button">start</button>
           </div>
 
           <div class="panel" id="endPanel" hidden>
-            <h1>time up</h1>
+            <h1 class="float-title">time up</h1>
             <div class="big-score" id="finalHits">0</div>
             <div class="score-label">hits</div>
             <div><span class="new-best" id="newBest" hidden>new best</span></div>
@@ -663,7 +666,7 @@
         <a href="/">home</a>
         <a href="/#socials">socials</a>
         <a href="/#projects">projects</a>
-        <a href="/games/">minigames</a>
+        <a href="/games/">games</a>
         <span class="menu-disabled" aria-disabled="true">about <span class="soon">SOON</span></span>
       </nav>
     </div>

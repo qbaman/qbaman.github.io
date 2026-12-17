@@ -67,13 +67,6 @@
       .menu-btn .bars span:last-child{top:8.5px;width:62%}
       .menu-btn[aria-expanded="true"] .bars span:first-child{top:4.25px;transform:rotate(45deg)}
       .menu-btn[aria-expanded="true"] .bars span:last-child{top:4.25px;width:100%;transform:rotate(-45deg)}
-      .sound-btn{left:16px;width:42px;height:42px;color:var(--muted)}
-      .sound-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-      .sound-btn .waves{opacity:0;transition:opacity .25s ease}
-      .sound-btn .slash{opacity:1;transition:opacity .25s ease}
-      .sound-btn[aria-pressed="true"]{color:var(--ink);border-color:rgba(255,255,255,.42)}
-      .sound-btn[aria-pressed="true"] .waves{opacity:1}
-      .sound-btn[aria-pressed="true"] .slash{opacity:0}
       .motion-btn{
         position:fixed;left:16px;z-index:30;height:42px;padding:0 16px;border-radius:999px;
         bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -313,18 +306,12 @@
         .p-body,.p-arrow,.more-link,.social,.icon-btn,h1 .ch,.motion-btn,.motion-btn .dot,.github-cta{transition:none}
       }
     </style>
+    <link rel="stylesheet" href="/theme.css" />
+    <script defer src="/ambient.js"></script>
   </head>
   <body>
     <canvas class="cursor-trail" id="cursorTrail" aria-hidden="true"></canvas>
     <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-    <button class="corner-btn sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Mute ambient sound">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M11 5 6 9H3v6h3l5 4z"/>
-        <path class="waves" d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>
-        <line class="slash" x1="16" y1="9" x2="21" y2="15"/>
-        <line class="slash" x1="21" y1="9" x2="16" y2="15"/>
-      </svg>
-    </button>
     <button class="corner-btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="menu">
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
     </button>
@@ -362,13 +349,13 @@
               <li class="menu-item">
                 <button class="menu-link stagger" type="button" data-open="socials">
                   <span class="label">socials<span class="hint">find me online</span></span>
-                  <span class="arr" aria-hidden="true">↗</span>
+                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
                 </button>
               </li>
               <li class="menu-item">
                 <button class="menu-link stagger" type="button" data-open="projects">
                   <span class="label">projects<span class="hint">things i&rsquo;m building</span></span>
-                  <span class="arr" aria-hidden="true">↗</span>
+                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
                 </button>
               </li>
               <li class="menu-item">
@@ -379,8 +366,8 @@
               </li>
               <li class="menu-item">
                 <button class="menu-link stagger" type="button" data-open="more">
-                  <span class="label">more<span class="hint">minigames</span></span>
-                  <span class="arr" aria-hidden="true">↗</span>
+                  <span class="label">more<span class="hint">games</span></span>
+                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
                 </button>
               </li>
             </ul>
@@ -400,7 +387,7 @@
               </li>
             </ol>
             <div class="more-wrap">
-              <a class="more-link stagger" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">more on github <span aria-hidden="true">↗</span></a>
+              <a class="more-link stagger" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">more on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
             </div>
           </div>
           <div class="view" data-view="location-lab">
@@ -429,7 +416,7 @@
               </ul>
             </div>
             <div class="more-wrap stagger">
-              <a class="github-cta" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true">↗</span></a>
+              <a class="github-cta" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
             </div>
           </div>
           <div class="view" data-view="socials">
@@ -444,7 +431,7 @@
                     </span>
                     <span class="p-desc">@qb.aman</span>
                   </span>
-                  <span class="p-arrow" aria-hidden="true">↗</span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
               </li>
               <li class="project">
@@ -456,7 +443,7 @@
                     </span>
                     <span class="p-desc">@qbaman</span>
                   </span>
-                  <span class="p-arrow" aria-hidden="true">↗</span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
               </li>
               <li class="project">
@@ -468,7 +455,7 @@
                     </span>
                     <span class="p-desc">@amanisidiot</span>
                   </span>
-                  <span class="p-arrow" aria-hidden="true">↗</span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
               </li>
             </ul>
@@ -477,12 +464,12 @@
             <h2 class="view-title">more</h2>
             <ul class="project-list">
               <li class="project">
-                <a class="stagger" href="/games/" aria-label="minigames — go to the games page">
+                <a class="stagger" href="/games/" aria-label="games">
                   <span class="p-body">
-                    <span class="p-title">minigames</span>
+                    <span class="p-title">games</span>
                     <span class="p-desc">snake &middot; reaction &middot; aim trainer</span>
                   </span>
-                  <span class="p-arrow" aria-hidden="true">↗</span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
               </li>
             </ul>
@@ -1072,81 +1059,6 @@
             if (sensorOn) { sensorBase = null; sensorBaseCount = 0; }
           });
         }
-        var soundBtn = document.getElementById('soundBtn');
-        var audio = null;
-        function buildAudio() {
-          var Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return null;
-          var ctx = new Ctx();
-          var master = ctx.createGain(); master.gain.value = 0;
-          var filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass'; filter.frequency.value = 480; filter.Q.value = 0.4;
-          filter.connect(master); master.connect(ctx.destination);
-          [[110, 0.02], [164.81, 0.013], [220, 0.009], [329.63, 0.004]].forEach(function (pair) {
-            var osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = pair[0];
-            var g = ctx.createGain(); g.gain.value = pair[1];
-            osc.connect(g); g.connect(filter); osc.start();
-          });
-          var lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
-          var lfoGain = ctx.createGain(); lfoGain.gain.value = 150;
-          lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
-          return { ctx: ctx, master: master };
-        }
-        // Sound is on by default and tries to autoplay. Browsers that block
-        // audible autoplay hold it until the first tap, click or key press
-        // anywhere on the page; the corner button mutes/unmutes.
-        var soundOn = true;
-        function fadeMaster(to, seconds) {
-          var t = audio.ctx.currentTime;
-          audio.master.gain.cancelScheduledValues(t);
-          audio.master.gain.setValueAtTime(audio.master.gain.value, t);
-          audio.master.gain.linearRampToValueAtTime(to, t + seconds);
-        }
-        function startSound() {
-          if (!audio) audio = buildAudio();
-          if (!audio) return;
-          var resumed = audio.ctx.resume();
-          if (resumed && resumed.then) {
-            resumed.then(function () {
-              if (soundOn && audio.ctx.state === 'running') fadeMaster(1, 1.6);
-            });
-          } else if (soundOn && audio.ctx.state === 'running') {
-            fadeMaster(1, 1.6);
-          }
-        }
-        function stopSound() {
-          if (!audio) return;
-          if (audio.ctx.state === 'running') fadeMaster(0, 0.5);
-          setTimeout(function () {
-            if (!soundOn && audio) audio.ctx.suspend();
-          }, 600);
-        }
-        soundBtn.addEventListener('click', function () {
-          soundOn = !soundOn;
-          soundBtn.setAttribute('aria-pressed', String(soundOn));
-          soundBtn.setAttribute('aria-label', soundOn ? 'Mute ambient sound' : 'Unmute ambient sound');
-          if (soundOn) startSound(); else stopSound();
-        });
-        function unlockSound(e) {
-          if (!soundOn) return;
-          if (e.target && e.target.closest && e.target.closest('#soundBtn')) return;
-          if (!audio || audio.ctx.state !== 'running') startSound();
-        }
-        document.addEventListener('pointerdown', unlockSound, { passive: true });
-        document.addEventListener('keydown', unlockSound);
-        document.addEventListener('visibilitychange', function () {
-          if (!audio) return;
-          if (document.hidden) audio.ctx.suspend();
-          else if (soundOn) startSound();
-        });
-        // Autoplay attempt: skip it where the browser says audible autoplay
-        // is disallowed, so there's no console warning — the first
-        // interaction starts it instead.
-        var autoplayPolicy = null;
-        try {
-          if (navigator.getAutoplayPolicy) autoplayPolicy = navigator.getAutoplayPolicy('audiocontext');
-        } catch (err) { autoplayPolicy = null; }
-        if (autoplayPolicy !== 'disallowed') startSound();
         var overlay = document.getElementById('overlay');
         var backdrop = document.getElementById('backdrop');
         var panel = document.getElementById('panel');
@@ -1239,8 +1151,8 @@
             if (current !== 'menu') showView(parents[current] || 'menu', true); else closeOverlay();
           }
           if (e.key === 'Tab') {
-            var focusables = [soundBtn, menuBtn, motionBtn].filter(function (el) {
-              return !el.hidden;
+            var focusables = [document.getElementById('soundBtn'), menuBtn, motionBtn].filter(function (el) {
+              return el && !el.hidden;
             }).concat(Array.prototype.filter.call(
               panel.querySelectorAll('a[href], button:not([hidden])'),
               function (el) { return el.offsetParent !== null; }
