@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="snake — a minigame on qbaman.xyz" />
+    <link rel="icon" href="data:," />
+    <title>snake — qbaman</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        height: 100%;
+        background: #000;
+        overscroll-behavior: none;
+      }
+
+      body {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        font-family: Arial, Helvetica, sans-serif;
+        font-weight: 700;
+        color: #fff;
+        text-transform: lowercase;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: none;
+      }
+
+      .page {
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding:
+          max(env(safe-area-inset-top, 0px), 14px)
+          max(env(safe-area-inset-right, 0px), 16px)
+          max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 14px)
+          max(env(safe-area-inset-left, 0px), 16px);
+      }
+
+      /* ---------- top bar ---------- */
+      .topbar {
+        width: min(94vw, calc(100dvh - 176px), 560px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 4px 10px 0;
+        color: #fff;
+        font-size: 17px;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        text-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+        opacity: 0.85;
+        transition: opacity 0.15s ease;
+      }
+      .back:hover,
+      .back:focus-visible {
+        opacity: 1;
+      }
+      .back .arrow {
+        font-size: 19px;
+        line-height: 1;
+      }
+
+      .scores {
+        display: flex;
+        gap: 22px;
+        font-size: 15px;
+        text-align: right;
+      }
+      .scores .label {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        opacity: 0.5;
+        text-shadow: none;
+      }
+      .scores .value {
+        display: block;
+        font-size: 24px;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 0 16px rgba(255, 255, 255, 0.55);
+      }
+
+      /* ---------- board ---------- */
+      .board-wrap {
+        position: relative;
+        width: min(94vw, calc(100dvh - 176px), 560px);
+        aspect-ratio: 1 / 1;
+        background: #000;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 14px;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.04),
+          0 0 34px rgba(255, 255, 255, 0.1),
+          inset 0 0 44px rgba(255, 255, 255, 0.03);
+        overflow: hidden;
+        touch-action: none;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      /* ---------- overlay ---------- */
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.72);
+        cursor: pointer;
+        transition: opacity 0.18s ease;
+      }
+      .overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .overlay h1 {
+        font-size: clamp(44px, 13vw, 72px);
+        line-height: 1;
+        letter-spacing: -0.02em;
+        text-shadow:
+          0 0 18px rgba(255, 255, 255, 0.65),
+          0 0 46px rgba(255, 255, 255, 0.3);
+      }
+
+      .overlay .sub {
+        font-size: 15px;
+        line-height: 1.55;
+        opacity: 0.75;
+        max-width: 30ch;
+      }
+      .overlay .sub .new-best {
+        display: block;
+        margin-top: 6px;
+        opacity: 1;
+        text-shadow: 0 0 14px rgba(255, 255, 255, 0.7);
+      }
+
+      .play-btn {
+        margin-top: 8px;
+        min-height: 52px;
+        padding: 14px 38px;
+        font: inherit;
+        font-size: 18px;
+        color: #000;
+        background: #fff;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 0 26px rgba(255, 255, 255, 0.45);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .play-btn:hover,
+      .play-btn:focus-visible {
+        box-shadow: 0 0 38px rgba(255, 255, 255, 0.7);
+      }
+      .play-btn:active {
+        transform: scale(0.96);
+      }
+
+      /* ---------- bottom bar ---------- */
+      .bottombar {
+        width: min(94vw, calc(100dvh - 176px), 560px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 44px;
+      }
+
+      .pause-btn {
+        min-width: 104px;
+        min-height: 44px;
+        padding: 10px 22px;
+        font: inherit;
+        font-size: 15px;
+        color: #fff;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        cursor: pointer;
+        text-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+        box-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
+        transition: border-color 0.15s ease, opacity 0.15s ease;
+      }
+      .pause-btn:hover:not(:disabled),
+      .pause-btn:focus-visible:not(:disabled) {
+        border-color: rgba(255, 255, 255, 0.8);
+      }
+      .pause-btn:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+
+      .hint {
+        font-size: 13px;
+        line-height: 1.4;
+        text-align: right;
+        opacity: 0.5;
+      }
+      .hint .touch {
+        display: none;
+      }
+      @media (hover: none) and (pointer: coarse) {
+        .hint .keys {
+          display: none;
+        }
+        .hint .touch {
+          display: inline;
+        }
+      }
+
+      /* ---------- site menu (consistent across all pages) ---------- */
+      .menu-btn {
+        position: fixed;
+        top: max(env(safe-area-inset-top, 0px), 16px);
+        right: max(env(safe-area-inset-right, 0px), 16px);
+        z-index: 60;
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: #000;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow:
+          0 0 18px rgba(255, 255, 255, 0.18),
+          inset 0 0 12px rgba(255, 255, 255, 0.06);
+        transition: background 0.3s ease, border-color 0.3s ease,
+          box-shadow 0.3s ease, transform 0.3s ease;
+      }
+      .menu-btn:hover,
+      .menu-btn:focus-visible {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: #fff;
+        box-shadow:
+          0 0 26px rgba(255, 255, 255, 0.32),
+          inset 0 0 12px rgba(255, 255, 255, 0.08);
+      }
+      .menu-btn:active {
+        transform: scale(0.94);
+      }
+      .menu-icon {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        width: 18px;
+      }
+      .menu-icon .line {
+        display: block;
+        height: 2px;
+        background: #fff;
+        border-radius: 999px;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+      }
+      .menu-icon .line-top {
+        width: 18px;
+      }
+      .menu-icon .line-bottom {
+        width: 12px;
+      }
+      /* keep the scores clear of the fixed menu button on narrow screens */
+      @media (max-width: 760px) {
+        .topbar {
+          padding-right: 60px;
+        }
+        .scores {
+          gap: 16px;
+        }
+      }
+
+      .site-menu {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        visibility: hidden;
+        transition: visibility 0s linear 0.55s;
+      }
+      .site-menu.open {
+        visibility: visible;
+        transition-delay: 0s;
+      }
+      .site-menu-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        opacity: 0;
+        transition: opacity 0.55s ease;
+      }
+      .site-menu.open .site-menu-backdrop {
+        opacity: 1;
+      }
+      .site-menu-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(560px, 100vw);
+        display: flex;
+        flex-direction: column;
+        background: transparent;
+        text-align: right;
+        opacity: 0;
+        transform: translateX(48px);
+        transition: opacity 0.6s cubic-bezier(0.22, 0.8, 0.24, 1),
+          transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1);
+        padding-bottom: max(
+          env(safe-area-inset-bottom, 0px),
+          var(--bottom-padding, 0px)
+        );
+      }
+      .site-menu.open .site-menu-panel {
+        opacity: 1;
+        transform: none;
+      }
+      .site-menu-head {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        flex: none;
+        padding:
+          calc(max(env(safe-area-inset-top, 0px), 16px) + 56px)
+          40px 0 34px;
+      }
+      .site-menu-close {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex: none;
+        font: inherit;
+        font-size: 17px;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.75);
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        cursor: pointer;
+        transition: background 0.3s ease, color 0.3s ease,
+          border-color 0.3s ease;
+      }
+      .site-menu-close:hover,
+      .site-menu-close:focus-visible {
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+      .site-menu-body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding: 12px 40px 34px;
+      }
+      .site-menu-list {
+        list-style: none;
+        margin: 16px 0 0;
+      }
+      .site-menu-item {
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        transition: opacity 0.45s ease;
+      }
+      .site-menu-item:last-child {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .site-menu-list:has(.site-menu-link:hover)
+        .site-menu-item:not(:hover) {
+        opacity: 0.32;
+      }
+      .site-menu-link {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 16px;
+        min-height: 44px;
+        padding: 26px 4px;
+        color: #fff;
+        text-decoration: none;
+        text-align: right;
+      }
+      .site-menu-link .label,
+      .site-menu-soon .label {
+        font-size: clamp(36px, 8vw, 48px);
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+      }
+      .site-menu-link .label {
+        text-shadow:
+          0 0 18px rgba(255, 255, 255, 0.35),
+          0 2px 28px rgba(0, 0, 0, 0.5);
+        transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.24, 1);
+      }
+      .site-menu-link .arr {
+        font-size: 20px;
+        opacity: 0.45;
+        transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.24, 1),
+          opacity 0.3s ease;
+      }
+      .site-menu-link:hover .label,
+      .site-menu-link:focus-visible .label {
+        transform: translateX(-8px);
+      }
+      .site-menu-link:hover .arr,
+      .site-menu-link:focus-visible .arr {
+        transform: translate(3px, -3px);
+        opacity: 1;
+      }
+      .site-menu-soon {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 16px;
+        padding: 26px 4px;
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .soon-tag {
+        font-size: 10.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        padding: 5px 10px;
+        line-height: 1;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .site-menu.open .site-menu-link,
+        .site-menu.open .site-menu-soon {
+          opacity: 0;
+          transform: translateX(44px);
+          animation: site-menu-in 0.85s cubic-bezier(0.22, 0.8, 0.24, 1)
+            forwards;
+        }
+        .site-menu.open .site-menu-item:nth-child(1) > * {
+          animation-delay: 0.08s;
+        }
+        .site-menu.open .site-menu-item:nth-child(2) > * {
+          animation-delay: 0.18s;
+        }
+        .site-menu.open .site-menu-item:nth-child(3) > * {
+          animation-delay: 0.28s;
+        }
+        .site-menu.open .site-menu-item:nth-child(4) > * {
+          animation-delay: 0.38s;
+        }
+        .site-menu.open .site-menu-item:nth-child(5) > * {
+          animation-delay: 0.46s;
+        }
+        @keyframes site-menu-in {
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+      }
+      @media (max-width: 560px) {
+        .site-menu-panel {
+          width: 100vw;
+        }
+        .site-menu-head {
+          padding-right: 26px;
+          padding-left: 26px;
+        }
+        .site-menu-body {
+          padding: 8px 26px 28px;
+        }
+      }
+      @media (max-height: 560px) {
+        .site-menu-link,
+        .site-menu-soon {
+          padding: 16px 4px;
+        }
+        .site-menu-link .label,
+        .site-menu-soon .label {
+          font-size: 32px;
+        }
+      }
+
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .overlay,
+        .play-btn,
+        .back,
+        .pause-btn,
+        .menu-btn,
+        .site-menu,
+        .site-menu-backdrop,
+        .site-menu-panel,
+        .site-menu-close,
+        .site-menu-link .label,
+        .site-menu-link .arr {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="back" href="/games/" aria-label="back to minigames">
+          <span class="arrow" aria-hidden="true">&larr;</span>minigames
+        </a>
+        <div class="scores" aria-live="polite">
+          <div>
+            <span class="label">score</span>
+            <span class="value" id="score">0</span>
+          </div>
+          <div>
+            <span class="label">best</span>
+            <span class="value" id="best">0</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="board-wrap" id="boardWrap">
+        <canvas id="board" role="img" aria-label="snake game board"></canvas>
+
+        <div class="overlay" id="overlay">
+          <h1 id="overlayTitle">snake</h1>
+          <p class="sub" id="overlaySub"></p>
+          <button class="play-btn" id="playBtn" type="button">play</button>
+        </div>
+      </main>
+
+      <footer class="bottombar">
+        <button class="pause-btn" id="pauseBtn" type="button" disabled>pause</button>
+        <p class="hint">
+          <span class="keys">arrow keys / wasd to move<br />space to pause</span>
+          <span class="touch">swipe to move</span>
+        </p>
+      </footer>
+    </div>
+
+    <button
+      class="menu-btn"
+      id="menuBtn"
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="siteMenu"
+      aria-label="menu"
+    >
+      <span class="menu-icon" aria-hidden="true">
+        <span class="line line-top"></span>
+        <span class="line line-bottom"></span>
+      </span>
+    </button>
+
+    <div class="site-menu" id="siteMenu" aria-hidden="true">
+      <div class="site-menu-backdrop"></div>
+      <section
+        class="site-menu-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+      >
+        <div class="site-menu-head">
+          <button
+            class="site-menu-close"
+            id="menuClose"
+            type="button"
+            aria-label="Close menu"
+          >
+            &times;
+          </button>
+        </div>
+        <nav class="site-menu-body" aria-label="Site">
+          <ul class="site-menu-list">
+            <li class="site-menu-item">
+              <a class="site-menu-link" href="/">
+                <span class="label">home</span>
+                <span class="arr" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+            <li class="site-menu-item">
+              <a class="site-menu-link" href="/#socials">
+                <span class="label">socials</span>
+                <span class="arr" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+            <li class="site-menu-item">
+              <a class="site-menu-link" href="/#projects">
+                <span class="label">projects</span>
+                <span class="arr" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+            <li class="site-menu-item">
+              <a class="site-menu-link" href="/games/">
+                <span class="label">minigames</span>
+                <span class="arr" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+            <li class="site-menu-item">
+              <div class="site-menu-soon" aria-disabled="true">
+                <span class="label">about</span>
+                <span class="soon-tag">SOON</span>
+              </div>
+            </li>
+          </ul>
+        </nav>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var GRID = 21;
+        var BEST_KEY = "qbaman-best-snake";
+        var START_INTERVAL = 155; // ms per cell
+        var MIN_INTERVAL = 78;
+        var SPEED_UP_PER_FOOD = 3;
+
+        var canvas = document.getElementById("board");
+        var ctx = canvas.getContext("2d");
+        var boardWrap = document.getElementById("boardWrap");
+        var overlay = document.getElementById("overlay");
+        var overlayTitle = document.getElementById("overlayTitle");
+        var overlaySub = document.getElementById("overlaySub");
+        var playBtn = document.getElementById("playBtn");
+        var pauseBtn = document.getElementById("pauseBtn");
+        var scoreEl = document.getElementById("score");
+        var bestEl = document.getElementById("best");
+        var menuBtn = document.getElementById("menuBtn");
+        var siteMenu = document.getElementById("siteMenu");
+        var menuClose = document.getElementById("menuClose");
+
+        var isTouch =
+          window.matchMedia &&
+          window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+        // ---- best score (best effort: storage may be unavailable) ----
+        function loadBest() {
+          try {
+            var v = parseInt(window.localStorage.getItem(BEST_KEY), 10);
+            return isNaN(v) || v < 0 ? 0 : v;
+          } catch (e) {
+            return 0;
+          }
+        }
+        function saveBest(v) {
+          try {
+            window.localStorage.setItem(BEST_KEY, String(v));
+          } catch (e) {
+            /* private mode etc. — game still works */
+          }
+        }
+
+        // ---- state ----
+        var state = "ready"; // ready | playing | paused | over
+        var snake = [];
+        var prevSnake = [];
+        var dir = { x: 1, y: 0 };
+        var queue = [];
+        var food = { x: 15, y: 10 };
+        var score = 0;
+        var best = loadBest();
+        var newBest = false;
+        var interval = START_INTERVAL;
+        var acc = 0;
+        var lastTime = 0;
+        var frameNow = 0;
+        var overAt = 0;
+        var boardPx = 300;
+        var menuOpen = false;
+        var wasPlayingBeforeMenu = false;
+
+        function reset() {
+          var mid = Math.floor(GRID / 2);
+          snake = [
+            { x: mid, y: mid },
+            { x: mid - 1, y: mid },
+            { x: mid - 2, y: mid }
+          ];
+          prevSnake = snake.map(function (s) {
+            return { x: s.x, y: s.y };
+          });
+          dir = { x: 1, y: 0 };
+          queue = [];
+          score = 0;
+          newBest = false;
+          interval = START_INTERVAL;
+          acc = 0;
+          placeFood();
+          updateScores();
+        }
+
+        function placeFood() {
+          var empty = [];
+          for (var x = 0; x < GRID; x++) {
+            for (var y = 0; y < GRID; y++) {
+              var taken = false;
+              for (var i = 0; i < snake.length; i++) {
+                if (snake[i].x === x && snake[i].y === y) {
+                  taken = true;
+                  break;
+                }
+              }
+              if (!taken) empty.push({ x: x, y: y });
+            }
+          }
+          if (!empty.length) return false;
+          food = empty[Math.floor(Math.random() * empty.length)];
+          return true;
+        }
+
+        function updateScores() {
+          scoreEl.textContent = String(score);
+          bestEl.textContent = String(Math.max(best, score));
+        }
+
+        // ---- overlays / state changes ----
+        function showOverlay(title, subHtml, btnText) {
+          overlayTitle.textContent = title;
+          overlaySub.innerHTML = subHtml;
+          playBtn.textContent = btnText;
+          overlay.classList.remove("hidden");
+        }
+        function hideOverlay() {
+          overlay.classList.add("hidden");
+        }
+
+        function toReady() {
+          state = "ready";
+          reset();
+          pauseBtn.disabled = true;
+          pauseBtn.textContent = "pause";
+          showOverlay(
+            "snake",
+            isTouch
+              ? "swipe to steer. eat the dots, don&rsquo;t bite yourself."
+              : "arrow keys or wasd to steer. eat the dots, don&rsquo;t bite yourself.",
+            "play"
+          );
+        }
+
+        function start() {
+          // brief guard so the tap/keypress that ended the run can't
+          // instantly restart it; measured in frame time, not wall clock
+          if (state === "over" && frameNow - overAt < 500) return;
+          // "ready" is already reset by toReady(); resetting here would
+          // wipe a first turn queued by the starting keypress/swipe.
+          if (state === "over") reset();
+          state = "playing";
+          acc = 0;
+          hideOverlay();
+          pauseBtn.disabled = false;
+          pauseBtn.textContent = "pause";
+        }
+
+        function pause() {
+          if (state !== "playing") return;
+          state = "paused";
+          pauseBtn.textContent = "resume";
+          showOverlay("paused", "take a breath.", "resume");
+        }
+
+        function resume() {
+          if (state !== "paused") return;
+          state = "playing";
+          acc = 0;
+          hideOverlay();
+          pauseBtn.textContent = "pause";
+        }
+
+        // ---- site menu: opening pauses the game (without showing the
+        // game's own paused overlay), closing resumes only if it was
+        // running when the menu opened ----
+        function openMenu() {
+          if (menuOpen) return;
+          menuOpen = true;
+          wasPlayingBeforeMenu = state === "playing";
+          if (wasPlayingBeforeMenu) {
+            state = "paused";
+            pauseBtn.textContent = "resume";
+          }
+          siteMenu.classList.add("open");
+          siteMenu.setAttribute("aria-hidden", "false");
+          menuBtn.setAttribute("aria-expanded", "true");
+          var first = siteMenu.querySelector(".site-menu-link");
+          if (first) first.focus({ preventScroll: true });
+        }
+
+        function closeMenu() {
+          if (!menuOpen) return;
+          menuOpen = false;
+          siteMenu.classList.remove("open");
+          if (
+            document.activeElement &&
+            siteMenu.contains(document.activeElement)
+          ) {
+            document.activeElement.blur();
+          }
+          siteMenu.setAttribute("aria-hidden", "true");
+          menuBtn.setAttribute("aria-expanded", "false");
+          if (wasPlayingBeforeMenu && state === "paused") resume();
+          wasPlayingBeforeMenu = false;
+        }
+
+        function gameOver(won) {
+          state = "over";
+          overAt = frameNow;
+          pauseBtn.disabled = true;
+          pauseBtn.textContent = "pause";
+          if (score > best) {
+            best = score;
+            newBest = true;
+            saveBest(best);
+          }
+          updateScores();
+          var sub =
+            "score " + score + " &middot; best " + best +
+            (newBest && score > 0
+              ? '<span class="new-best">new best.</span>'
+              : "");
+          showOverlay(won ? "you win" : "game over", sub, "play again");
+        }
+
+        // ---- movement ----
+        function setDirection(x, y) {
+          var last = queue.length ? queue[queue.length - 1] : dir;
+          if (last.x === x && last.y === y) return true;
+          if (last.x === -x && last.y === -y) return false; // no reversing
+          if (queue.length < 3) queue.push({ x: x, y: y });
+          return true;
+        }
+
+        function step() {
+          if (queue.length) dir = queue.shift();
+
+          prevSnake = snake.map(function (s) {
+            return { x: s.x, y: s.y };
+          });
+
+          var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+          if (head.x < 0 || head.y < 0 || head.x >= GRID || head.y >= GRID) {
+            gameOver(false);
+            return;
+          }
+
+          var eating = head.x === food.x && head.y === food.y;
+          var bodyToCheck = eating ? snake : snake.slice(0, -1);
+          for (var i = 0; i < bodyToCheck.length; i++) {
+            if (bodyToCheck[i].x === head.x && bodyToCheck[i].y === head.y) {
+              gameOver(false);
+              return;
+            }
+          }
+
+          snake.unshift(head);
+          if (eating) {
+            score += 1;
+            interval = Math.max(
+              MIN_INTERVAL,
+              START_INTERVAL - score * SPEED_UP_PER_FOOD
+            );
+            updateScores();
+            if (!placeFood()) {
+              gameOver(true);
+              return;
+            }
+          } else {
+            snake.pop();
+          }
+        }
+
+        // ---- rendering ----
+        function resize() {
+          var size = boardWrap.clientWidth;
+          if (!size) return;
+          boardPx = size;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(size * dpr);
+          canvas.height = Math.round(size * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function draw(now) {
+          var cell = boardPx / GRID;
+          ctx.clearRect(0, 0, boardPx, boardPx);
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, boardPx, boardPx);
+
+          // grid
+          ctx.strokeStyle = "rgba(255,255,255,0.055)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (var i = 1; i < GRID; i++) {
+            var p = Math.round(i * cell) + 0.5;
+            ctx.moveTo(p, 0);
+            ctx.lineTo(p, boardPx);
+            ctx.moveTo(0, p);
+            ctx.lineTo(boardPx, p);
+          }
+          ctx.stroke();
+
+          // food — pulsing glowing pellet
+          var pulse = 0.5 + 0.5 * Math.sin(now / 260);
+          var fx = (food.x + 0.5) * cell;
+          var fy = (food.y + 0.5) * cell;
+          ctx.save();
+          ctx.shadowColor = "rgba(255,255,255,0.9)";
+          ctx.shadowBlur = 14 + pulse * 12;
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(fx, fy, cell * (0.26 + pulse * 0.05), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = "rgba(255,255,255," + (0.35 - pulse * 0.2) + ")";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(fx, fy, cell * (0.42 + pulse * 0.12), 0, Math.PI * 2);
+          ctx.stroke();
+
+          // snake — interpolated between cells for smooth motion
+          var t = state === "playing" ? Math.min(acc / interval, 1) : 1;
+          var pts = [];
+          for (var s = 0; s < snake.length; s++) {
+            var cur = snake[s];
+            var prev = prevSnake[Math.min(s, prevSnake.length - 1)] || cur;
+            var px = prev.x;
+            var py = prev.y;
+            if (Math.abs(cur.x - prev.x) > 1 || Math.abs(cur.y - prev.y) > 1) {
+              px = cur.x;
+              py = cur.y;
+            }
+            pts.push({
+              x: (px + (cur.x - px) * t + 0.5) * cell,
+              y: (py + (cur.y - py) * t + 0.5) * cell
+            });
+          }
+
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.shadowColor = "rgba(255,255,255,0.75)";
+          ctx.shadowBlur = 16;
+
+          // body, tail to head, tapering slightly
+          for (var b = pts.length - 1; b > 0; b--) {
+            var frac = b / Math.max(pts.length - 1, 1);
+            ctx.strokeStyle =
+              "rgba(255,255,255," + (1 - frac * 0.45).toFixed(3) + ")";
+            ctx.lineWidth = cell * (0.78 - frac * 0.3);
+            ctx.beginPath();
+            ctx.moveTo(pts[b].x, pts[b].y);
+            ctx.lineTo(pts[b - 1].x, pts[b - 1].y);
+            ctx.stroke();
+          }
+
+          // head
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(pts[0].x, pts[0].y, cell * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // eyes
+          var ex = dir.x;
+          var ey = dir.y;
+          var ox = -ey;
+          var oy = ex;
+          ctx.fillStyle = "#000";
+          [-1, 1].forEach(function (side) {
+            ctx.beginPath();
+            ctx.arc(
+              pts[0].x + ex * cell * 0.16 + ox * side * cell * 0.17,
+              pts[0].y + ey * cell * 0.16 + oy * side * cell * 0.17,
+              Math.max(cell * 0.075, 1.4),
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          });
+        }
+
+        function frame(now) {
+          frameNow = now;
+          if (!lastTime) lastTime = now;
+          var dt = Math.min(now - lastTime, 100);
+          lastTime = now;
+
+          if (state === "playing") {
+            acc += dt;
+            var guard = 0;
+            while (acc >= interval && state === "playing" && guard < 5) {
+              acc -= interval;
+              step();
+              guard++;
+            }
+            if (state !== "playing") acc = 0;
+          }
+
+          draw(now);
+          window.requestAnimationFrame(frame);
+        }
+
+        // ---- input: keyboard ----
+        var KEY_DIRS = {
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          w: [0, -1],
+          s: [0, 1],
+          a: [-1, 0],
+          d: [1, 0],
+          W: [0, -1],
+          S: [0, 1],
+          A: [-1, 0],
+          D: [1, 0]
+        };
+
+        document.addEventListener("keydown", function (e) {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+          // while the site menu is open, keys navigate the menu only —
+          // they must never steer, pause or restart the snake
+          if (menuOpen) {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              closeMenu();
+            } else if (e.key === "Tab") {
+              var focusables = [menuBtn, menuClose].concat(
+                Array.prototype.slice.call(
+                  siteMenu.querySelectorAll(".site-menu-link")
+                )
+              );
+              var idx = focusables.indexOf(document.activeElement);
+              e.preventDefault();
+              var next = e.shiftKey
+                ? idx <= 0
+                  ? focusables.length - 1
+                  : idx - 1
+                : idx === focusables.length - 1
+                  ? 0
+                  : idx + 1;
+              focusables[next].focus({ preventScroll: true });
+            }
+            return;
+          }
+
+          if (Object.prototype.hasOwnProperty.call(KEY_DIRS, e.key)) {
+            e.preventDefault();
+            var d = KEY_DIRS[e.key];
+            if (state === "ready") {
+              if (setDirection(d[0], d[1])) start();
+            } else if (state === "playing") {
+              setDirection(d[0], d[1]);
+            }
+            return;
+          }
+
+          if (e.key === " " || e.key === "Enter") {
+            // let buttons/links keep their native activation when focused
+            if (
+              document.activeElement &&
+              (document.activeElement.tagName === "BUTTON" ||
+                document.activeElement.tagName === "A")
+            ) {
+              return;
+            }
+            e.preventDefault();
+            if (state === "ready" || state === "over") start();
+            else if (state === "playing") pause();
+            else if (state === "paused") resume();
+          } else if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+            if (state === "playing") pause();
+            else if (state === "paused") resume();
+          }
+        });
+
+        // ---- input: swipe ----
+        var touchStart = null;
+        var SWIPE_MIN = 24;
+
+        document.addEventListener(
+          "touchstart",
+          function (e) {
+            var t = e.changedTouches[0];
+            touchStart = { x: t.clientX, y: t.clientY };
+          },
+          { passive: true }
+        );
+
+        document.addEventListener(
+          "touchmove",
+          function (e) {
+            // menu open: let the menu scroll, never steer the snake
+            if (menuOpen) return;
+            // stop pull-to-refresh / page scroll while playing
+            e.preventDefault();
+            if (!touchStart || (state !== "playing" && state !== "ready")) return;
+            var t = e.changedTouches[0];
+            var dx = t.clientX - touchStart.x;
+            var dy = t.clientY - touchStart.y;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
+
+            var accepted;
+            if (Math.abs(dx) > Math.abs(dy)) {
+              accepted = setDirection(dx > 0 ? 1 : -1, 0);
+            } else {
+              accepted = setDirection(0, dy > 0 ? 1 : -1);
+            }
+            if (state === "ready" && accepted) start();
+            // reset origin so one long swipe can chain turns
+            touchStart = { x: t.clientX, y: t.clientY };
+          },
+          { passive: false }
+        );
+
+        document.addEventListener(
+          "touchend",
+          function () {
+            touchStart = null;
+          },
+          { passive: true }
+        );
+
+        // block scroll/zoom gestures generally (wheel + pinch)
+        document.addEventListener(
+          "wheel",
+          function (e) {
+            if (!menuOpen) e.preventDefault();
+          },
+          { passive: false }
+        );
+        document.addEventListener("gesturestart", function (e) {
+          e.preventDefault();
+        });
+        document.addEventListener("contextmenu", function (e) {
+          e.preventDefault();
+        });
+
+        // ---- input: buttons / overlay ----
+        playBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (state === "paused") resume();
+          else start();
+          playBtn.blur();
+        });
+
+        overlay.addEventListener("click", function () {
+          if (state === "paused") resume();
+          else start();
+        });
+
+        pauseBtn.addEventListener("click", function () {
+          if (state === "playing") pause();
+          else if (state === "paused") resume();
+          pauseBtn.blur();
+        });
+
+        menuBtn.addEventListener("click", function () {
+          if (menuOpen) {
+            closeMenu();
+            menuBtn.blur();
+          } else {
+            openMenu();
+          }
+        });
+
+        menuClose.addEventListener("click", function () {
+          closeMenu();
+        });
+
+        // tapping outside the links (backdrop or empty panel) closes
+        siteMenu.addEventListener("click", function (e) {
+          if (!e.target.closest("a, button")) closeMenu();
+        });
+
+        // auto-pause when the tab/app loses focus
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) pause();
+        });
+        window.addEventListener("blur", function () {
+          pause();
+        });
+
+        window.addEventListener("resize", resize);
+        window.addEventListener("orientationchange", function () {
+          setTimeout(resize, 60);
+        });
+
+        // ---- go ----
+        bestEl.textContent = String(best);
+        toReady();
+        resize();
+        window.requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
