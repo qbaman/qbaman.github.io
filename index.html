@@ -176,7 +176,7 @@
         transition:background .3s ease,color .3s ease,border-color .3s ease,transform .45s var(--ease);
       }
       .icon-btn:hover{background:var(--glass-soft);color:var(--ink);border-color:var(--line-strong);transform:translateX(-3px)}
-      .panel-body{overflow:hidden;padding:12px 40px 34px}
+      .panel-body{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 40px 34px}
       .view{display:none}
       .view.active{display:block}
       @media (prefers-reduced-motion:no-preference){
@@ -185,6 +185,10 @@
         .view.active .stagger:nth-child(2){animation-delay:.18s}
         .view.active .stagger:nth-child(3){animation-delay:.28s}
         .view.active .stagger:nth-child(4){animation-delay:.38s}
+        .view.active .stagger:nth-child(5){animation-delay:.46s}
+        .view.active .stagger:nth-child(6){animation-delay:.54s}
+        .view.active .stagger:nth-child(7){animation-delay:.62s}
+        .view.active .stagger:nth-child(8){animation-delay:.7s}
         @keyframes item-in{to{opacity:1;transform:none}}
         .view.active .view-title{opacity:0;transform:translateX(44px);animation:item-in .85s var(--ease) .04s forwards}
       }
@@ -217,11 +221,12 @@
       .project-list{list-style:none;margin:28px 0 0;padding:0}
       .project{border-top:1px solid var(--line);transition:opacity .45s ease}
       .project:last-child{border-bottom:1px solid var(--line)}
-      .project a{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:26px 4px;align-items:start;text-align:right}
+      .project a,.project>button{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:26px 4px;align-items:start;text-align:right;width:100%}
       .p-body{transition:transform .55s var(--ease)}
-      .project a:hover .p-body{transform:translateX(-8px)}
-      .project a:hover .p-title{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+      .project a:hover .p-body,.project>button:hover .p-body{transform:translateX(-8px)}
+      .project a:hover .p-title,.project>button:hover .p-title{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
       .project a:hover .p-arrow{transform:translate(3px,-3px);color:var(--ink)}
+      .project>button:hover .p-arrow{transform:translateX(4px);color:var(--ink)}
       .p-title{display:block;font-weight:700;font-size:27px;line-height:1.12;letter-spacing:-.02em}
       .p-desc{display:block;margin-top:7px;color:var(--muted);font-size:15.5px;font-weight:400;line-height:1.55}
       .p-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;justify-content:flex-end}
@@ -231,7 +236,7 @@
       }
       .tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d8d8d0;margin-right:7px;vertical-align:1px}
       .p-arrow{font-size:19px;color:var(--faint);padding-top:5px;transition:transform .45s var(--ease),color .3s ease}
-      .project-list:has(.project a:hover) .project:not(:hover){opacity:.32}
+      .project-list:has(.project :is(a,button):hover) .project:not(:hover){opacity:.32}
       .s-head{display:flex;align-items:center;justify-content:flex-end;gap:12px}
       .s-head svg{
         width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;
@@ -246,6 +251,30 @@
         transition:color .3s ease,transform .55s var(--ease);
       }
       .more-link:hover{color:var(--ink);transform:translateX(-6px);text-decoration:underline;text-underline-offset:5px}
+      .show-lede{margin:14px 0 0;color:var(--ink);font-size:17.5px;font-weight:700;line-height:1.5}
+      .show-meta{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:9px}
+      .show-sub{margin:0;color:var(--muted);font-size:15px;font-weight:400}
+      .show-apps{
+        margin:15px 0 0;padding:10px 16px;border:1px solid var(--line);border-radius:20px;
+        color:var(--muted);font-size:13.5px;font-weight:400;line-height:1.5;text-align:right;
+      }
+      .show-apps b{color:var(--ink);font-weight:700}
+      .show-sec{border-top:1px solid var(--line);margin-top:14px;padding:13px 4px 0}
+      .show-sec h3{margin:0 0 7px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+      .show-sec p,.show-sec li{color:var(--muted);font-size:14.5px;font-weight:400;line-height:1.55}
+      .show-sec p{margin:0}
+      .show-sec ul{list-style:none;margin:0;padding:0}
+      .show-sec li{margin-top:4px}
+      .show-sec li:first-child{margin-top:0}
+      .github-cta{
+        display:inline-flex;align-items:center;gap:9px;margin-top:18px;min-height:48px;
+        padding:13px 22px;border-radius:999px;background:#fff;color:#000;
+        font-size:15px;font-weight:700;
+        box-shadow:0 0 18px rgba(255,255,255,.28),0 0 44px rgba(255,255,255,.12);
+        transition:transform .5s var(--ease),box-shadow .35s ease;
+      }
+      .github-cta:hover{transform:translateX(-5px);box-shadow:0 0 24px rgba(255,255,255,.42),0 0 58px rgba(255,255,255,.18)}
+      .github-cta:active{transform:scale(.97)}
       @media (max-width:560px){
         .panel{width:100vw}
         .hero-inner{margin-left:0}
@@ -253,6 +282,10 @@
         .panel-body{padding:8px 26px 28px}
         .socials{margin-top:26px}
         .cursor-glow{width:120px;height:120px}
+        .show-lede{font-size:16px;margin-top:11px}
+        .show-apps{margin-top:12px;padding:8px 14px}
+        .show-sec{margin-top:11px;padding-top:11px}
+        .show-sec p,.show-sec li{font-size:14px;line-height:1.5}
       }
       @media (max-height:560px){
         h1{font-size:clamp(56px,16vh,96px)}
@@ -260,12 +293,12 @@
         .menu-link,.menu-soon{padding:16px 4px}
         .menu-link .label,.menu-soon .label{font-size:32px}
         .view h2{font-size:34px;margin-top:8px}
-        .project a{padding:16px 4px}
+        .project a,.project>button{padding:16px 4px}
         .panel-head{min-height:60px;padding-top:16px}
       }
       @media (prefers-reduced-motion:reduce){
         .backdrop,.panel,.menu-btn .bars span,.menu-link .label,.menu-link .arr,.cursor-glow,
-        .p-body,.p-arrow,.more-link,.social,.icon-btn,h1 .ch,.motion-btn,.motion-btn .dot{transition:none}
+        .p-body,.p-arrow,.more-link,.social,.icon-btn,h1 .ch,.motion-btn,.motion-btn .dot,.github-cta{transition:none}
       }
     </style>
   </head>
@@ -344,18 +377,47 @@
             <h2 class="view-title">projects</h2>
             <ol class="project-list">
               <li class="project">
-                <a class="stagger" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">
+                <button class="stagger" type="button" data-open="location-lab" aria-label="location lab — what it is and what you need">
                   <span class="p-body">
                     <span class="p-title">location lab</span>
                     <span class="p-desc">ios location changer.</span>
                     <span class="p-tags"><span class="tag">in progress</span></span>
                   </span>
-                  <span class="p-arrow" aria-hidden="true">↗</span>
-                </a>
+                  <span class="p-arrow" aria-hidden="true">→</span>
+                </button>
               </li>
             </ol>
             <div class="more-wrap">
               <a class="more-link stagger" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">more on github <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="view" data-view="location-lab">
+            <h2 class="view-title">location lab</h2>
+            <div class="show-meta stagger">
+              <p class="show-sub">ios location changer.</p>
+              <span class="tag">in progress</span>
+            </div>
+            <p class="show-lede stagger">plug your iphone into your computer, pick a place on a map, and your phone thinks it&rsquo;s there.</p>
+            <p class="show-apps stagger">works with <b>apple maps</b>, <b>snap maps</b> and other apps that use your iphone&rsquo;s location.</p>
+            <div class="show-sec stagger">
+              <h3>how it works</h3>
+              <p>set one place, or draw a route and your phone &ldquo;moves&rdquo; along it. press stop anytime to go back to real gps.</p>
+            </div>
+            <div class="show-sec stagger">
+              <h3>what you need</h3>
+              <p>a windows pc or mac &middot; a usb cable &middot; iphone on ios 17.4 or newer &middot; developer mode on</p>
+            </div>
+            <div class="show-sec stagger">
+              <h3>before you use it</h3>
+              <ul>
+                <li>developer mode lowers your phone&rsquo;s security &mdash; turn it off after.</li>
+                <li>only tap &ldquo;trust this computer&rdquo; on your own computer.</li>
+                <li>cable comes out? the fake location can stick &mdash; plug back in and press stop.</li>
+                <li>some apps ban fake locations and may suspend your account.</li>
+              </ul>
+            </div>
+            <div class="more-wrap stagger">
+              <a class="github-cta" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true">↗</span></a>
             </div>
           </div>
           <div class="view" data-view="socials">
@@ -1066,7 +1128,8 @@
         var menuBtn = document.getElementById('menuBtn');
         var backBtn = document.getElementById('backBtn');
         var views = panel.querySelectorAll('.view');
-        var titles = { menu: 'menu', projects: 'projects', socials: 'socials' };
+        var titles = { menu: 'menu', projects: 'projects', socials: 'socials', 'location-lab': 'location lab' };
+        var parents = { projects: 'menu', socials: 'menu', 'location-lab': 'projects' };
         var current = 'menu', closeTimer = null;
         function showView(name, focusFirst) {
           current = name;
@@ -1079,9 +1142,11 @@
               });
             }
           });
-          kicker.textContent = 'MENU';
+          kicker.textContent = name === 'location-lab' ? 'PROJECTS' : 'MENU';
           panel.setAttribute('aria-label', titles[name] || 'menu');
           backBtn.hidden = name === 'menu';
+          backBtn.setAttribute('aria-label',
+            parents[name] === 'projects' ? 'Back to projects' : 'Back to menu');
           if (focusFirst) {
             var targetEl = name === 'menu' ? panel.querySelector('.menu-link') : backBtn;
             if (targetEl) targetEl.focus({ preventScroll: true });
@@ -1112,14 +1177,14 @@
           if (overlay.hidden) openOverlay(); else closeOverlay();
         });
         backdrop.addEventListener('click', closeOverlay);
-        backBtn.addEventListener('click', function () { showView('menu', true); });
+        backBtn.addEventListener('click', function () { showView(parents[current] || 'menu', true); });
         panel.querySelectorAll('[data-open]').forEach(function (btn) {
           btn.addEventListener('click', function () { showView(btn.getAttribute('data-open'), true); });
         });
         document.addEventListener('keydown', function (e) {
           if (overlay.hidden) return;
           if (e.key === 'Escape') {
-            if (current !== 'menu') showView('menu', true); else closeOverlay();
+            if (current !== 'menu') showView(parents[current] || 'menu', true); else closeOverlay();
           }
           if (e.key === 'Tab') {
             var focusables = [soundBtn, menuBtn, motionBtn].filter(function (el) {
