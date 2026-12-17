@@ -33,23 +33,6 @@
       }
       a { color: inherit; text-decoration: none; }
 
-      /* soft light that follows the cursor, like the main site */
-      #glow {
-        position: fixed;
-        width: 340px;
-        height: 340px;
-        border-radius: 50%;
-        pointer-events: none;
-        background: radial-gradient(circle, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,0) 70%);
-        transform: translate(-50%, -50%);
-        left: 50%;
-        top: 40%;
-        opacity: 0;
-        transition: opacity .4s ease;
-        z-index: 0;
-      }
-      body.pointer #glow { opacity: 1; }
-
       main {
         position: relative;
         z-index: 1;
@@ -62,156 +45,6 @@
           max(env(safe-area-inset-right, 0px), 24px)
           max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 36px)
           max(env(safe-area-inset-left, 0px), 24px);
-      }
-
-      /* site menu, fixed so it stays on screen while the grid scrolls */
-      body.menu-open { overflow: hidden; }
-      /* circular icon button, same as the homepage: white ring, two
-         left-aligned bars (top longer than the bottom), no text */
-      .menu-btn {
-        position: fixed;
-        top: max(env(safe-area-inset-top, 0px), 16px);
-        right: max(env(safe-area-inset-right, 0px), 16px);
-        z-index: 60;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        display: grid;
-        place-items: center;
-        border: 2px solid #fff;
-        border-radius: 50%;
-        background: rgba(0,0,0,.85);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
-        color: #fff;
-        box-shadow: 0 0 14px rgba(255,255,255,.35), inset 0 0 8px rgba(255,255,255,.08);
-        cursor: pointer;
-        transition: background .25s ease, box-shadow .25s ease, transform .25s ease;
-      }
-      .menu-btn:hover {
-        background: rgba(255,255,255,.08);
-        box-shadow: 0 0 22px rgba(255,255,255,.55), inset 0 0 10px rgba(255,255,255,.12);
-      }
-      .menu-btn:focus-visible {
-        outline: 2px solid #fff;
-        outline-offset: 3px;
-      }
-      .menu-btn:active { transform: scale(.96); }
-      .menu-btn .bars {
-        position: relative;
-        width: 17px;
-        height: 11px;
-      }
-      .menu-btn .bars span {
-        position: absolute;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        border-radius: 2px;
-        background: #fff;
-        box-shadow: 0 0 6px rgba(255,255,255,.65);
-        transition: transform .45s cubic-bezier(.22,.8,.24,1), top .45s cubic-bezier(.22,.8,.24,1), width .45s cubic-bezier(.22,.8,.24,1);
-      }
-      .menu-btn .bars span:first-child { top: 0; }
-      .menu-btn .bars span:last-child { top: 9px; width: 68%; }
-      .menu-btn[aria-expanded="true"] .bars span:first-child {
-        top: 4.5px;
-        transform: rotate(45deg);
-      }
-      .menu-btn[aria-expanded="true"] .bars span:last-child {
-        top: 4.5px;
-        width: 100%;
-        transform: rotate(-45deg);
-      }
-
-      .menu-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        overflow: hidden;
-      }
-      .menu-overlay[hidden] { display: none; }
-      .menu-backdrop {
-        position: absolute;
-        inset: 0;
-        background: rgba(0,0,0,.82);
-        -webkit-backdrop-filter: blur(22px);
-        backdrop-filter: blur(22px);
-        opacity: 0;
-        transition: opacity .5s ease;
-      }
-      .menu-panel {
-        position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: min(560px, 100vw);
-        display: flex;
-        flex-direction: column;
-        background: transparent;
-        text-align: right;
-        opacity: 0;
-        transform: translateX(48px);
-        transition: opacity .55s cubic-bezier(.22,.8,.24,1), transform .55s cubic-bezier(.22,.8,.24,1);
-        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-      }
-      .menu-overlay.open .menu-backdrop { opacity: 1; }
-      .menu-overlay.open .menu-panel { opacity: 1; transform: none; }
-      .menu-panel-body {
-        margin-top: calc(76px + env(safe-area-inset-top, 0px));
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scrollbar-width: thin;
-        padding: 12px clamp(24px, 6vw, 40px) 34px;
-      }
-      .menu-list { list-style: none; margin: 16px 0 0; padding: 0; }
-      .menu-item {
-        border-top: 1px solid rgba(255,255,255,.12);
-        transition: opacity .4s ease;
-      }
-      .menu-item:last-child { border-bottom: 1px solid rgba(255,255,255,.12); }
-      .menu-list:has(.menu-link:hover) .menu-item:not(:hover) { opacity: .32; }
-      .menu-link, .menu-soon {
-        display: flex;
-        align-items: baseline;
-        justify-content: flex-end;
-        gap: 16px;
-        min-height: 44px;
-        padding: 24px 4px;
-        text-align: right;
-      }
-      .menu-link .label, .menu-soon .label {
-        font-size: clamp(34px, 8vw, 48px);
-        line-height: 1.02;
-        letter-spacing: -.03em;
-        text-shadow: 0 0 18px rgba(255,255,255,.28), 0 2px 28px rgba(0,0,0,.5);
-        transition: transform .45s cubic-bezier(.22,.8,.24,1);
-      }
-      .menu-link .arr {
-        font-size: 20px;
-        color: rgba(255,255,255,.48);
-        transition: transform .4s cubic-bezier(.22,.8,.24,1), color .25s ease;
-      }
-      .menu-link:hover .label, .menu-link:focus-visible .label { transform: translateX(-8px); }
-      .menu-link:hover .arr, .menu-link:focus-visible .arr {
-        transform: translate(3px, -3px);
-        color: #fff;
-      }
-      .menu-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
-      .menu-soon { color: rgba(255,255,255,.42); cursor: default; }
-      .soon-tag {
-        flex: none;
-        font-size: 10.5px;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-        border: 1px solid rgba(255,255,255,.16);
-        border-radius: 999px;
-        padding: 5px 10px;
-        line-height: 1;
-      }
-      @media (max-height: 560px) {
-        .menu-link, .menu-soon { padding: 15px 4px; }
-        .menu-link .label, .menu-soon .label { font-size: 32px; }
       }
 
       h1 {
@@ -341,14 +174,13 @@
         .card { aspect-ratio: 1 / 1.04; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .card, .motif svg, .card .arrow, #glow, .menu-btn, .menu-btn .bars span, .menu-backdrop,
-        .menu-panel, .menu-item, .menu-link .label, .menu-link .arr { transition: none; }
+        .card, .motif svg, .card .arrow { transition: none; }
         a.card:hover, a.card:focus-visible { transform: none; }
-        .menu-link:hover .label, .menu-link:focus-visible .label,
-        .menu-link:hover .arr, .menu-link:focus-visible .arr { transform: none; }
       }
     </style>
     <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/site-menu.css" />
+    <script defer src="/site-menu.js"></script>
     <script defer src="/ambient.js"></script>
   </head>
   <body>
@@ -511,90 +343,6 @@
           pills[i].textContent = 'best: ' + shown;
         }
 
-        // cursor glow, desktop only in practice (no hover on touch)
-        var glow = document.getElementById('glow');
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduced) {
-          var raf = null, x = 0, y = 0;
-          document.addEventListener('pointermove', function (e) {
-            if (e.pointerType === 'touch') return;
-            x = e.clientX; y = e.clientY;
-            document.body.classList.add('pointer');
-            if (!raf) {
-              raf = requestAnimationFrame(function () {
-                glow.style.left = x + 'px';
-                glow.style.top = y + 'px';
-                raf = null;
-              });
-            }
-          }, { passive: true });
-        }
-
-        // site menu overlay
-        var menuBtn = document.getElementById('menuBtn');
-        var menuOverlay = document.getElementById('menuOverlay');
-        var menuBackdrop = document.getElementById('menuBackdrop');
-        var menuPanel = document.getElementById('menuPanel');
-        var menuOpen = false;
-        var menuCloseTimer = null;
-
-        function setMenu(open, returnFocus) {
-          menuOpen = open;
-          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          menuBtn.setAttribute('aria-label', open ? 'close menu' : 'menu');
-          document.body.classList.toggle('menu-open', open);
-          if (menuCloseTimer) {
-            clearTimeout(menuCloseTimer);
-            menuCloseTimer = null;
-          }
-          if (open) {
-            menuOverlay.hidden = false;
-            requestAnimationFrame(function () {
-              requestAnimationFrame(function () {
-                menuOverlay.classList.add('open');
-              });
-            });
-            menuPanel.querySelector('a').focus({ preventScroll: true });
-          } else {
-            menuOverlay.classList.remove('open');
-            menuCloseTimer = setTimeout(function () {
-              menuOverlay.hidden = true;
-              menuCloseTimer = null;
-            }, reduced ? 0 : 550);
-            if (returnFocus) menuBtn.focus();
-          }
-        }
-
-        menuBtn.addEventListener('click', function () {
-          setMenu(!menuOpen, false);
-        });
-        menuBackdrop.addEventListener('click', function () {
-          setMenu(false, true);
-        });
-        // tapping the panel away from a link or button also closes it
-        menuPanel.addEventListener('click', function (e) {
-          if (!e.target.closest('a, button, .menu-soon')) setMenu(false, true);
-        });
-        document.addEventListener('keydown', function (e) {
-          if (!menuOpen) return;
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            setMenu(false, true);
-          } else if (e.key === 'Tab') {
-            var focusables = [menuBtn].concat(
-              Array.prototype.slice.call(menuPanel.querySelectorAll('a[href]'))
-            );
-            var first = focusables[0];
-            var last = focusables[focusables.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-              e.preventDefault();
-              last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-              e.preventDefault();
-              first.focus();
-            }
-          }
-        });
       })();
     </script>
   </body>
