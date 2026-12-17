@@ -38,7 +38,9 @@
 
     </style>
     <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/leaderboard.css" />
     <link rel="stylesheet" href="/site-menu.css" />
+    <script defer src="/leaderboard.js"></script>
     <script defer src="/site-menu.js"></script>
     <script defer src="/ambient.js"></script>
   </head>
@@ -103,5 +105,16 @@
       </div>
       <footer><span>tap, space or ↑ to jump</span><button id="pause" disabled>pause</button></footer>
     </main>
+    <section class="leaderboard game-leaderboard" data-leaderboard-game="dino" aria-label="dino leaderboard">
+      <button class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="dinoLeaderboardContent">
+        <span>leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="leaderboard-content" id="dinoLeaderboardContent">
+        <div class="leaderboard-content-inner">
+          <div class="leaderboard-status" role="status" aria-live="polite">expand to load scores.</div>
+          <div class="leaderboard-rows" role="list" aria-label="top dino scores"></div>
+        </div>
+      </div>
+    </section>
   </body>
 </html>

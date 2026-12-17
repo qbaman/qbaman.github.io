@@ -523,6 +523,7 @@
       }
     </style>
     <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/leaderboard.css" />
     <script defer src="/leaderboard.js"></script>
     <script defer src="/ambient.js"></script>
   </head>
@@ -562,6 +563,18 @@
         </p>
       </footer>
     </div>
+
+    <section class="leaderboard game-leaderboard" data-leaderboard-game="snake" aria-label="snake leaderboard">
+      <button class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="snakeLeaderboardContent">
+        <span>leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="leaderboard-content" id="snakeLeaderboardContent">
+        <div class="leaderboard-content-inner">
+          <div class="leaderboard-status" role="status" aria-live="polite">expand to load scores.</div>
+          <div class="leaderboard-rows" role="list" aria-label="top snake scores"></div>
+        </div>
+      </div>
+    </section>
 
     <button
       class="menu-btn"

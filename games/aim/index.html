@@ -611,6 +611,7 @@
       }
     </style>
     <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/leaderboard.css" />
     <script defer src="/leaderboard.js"></script>
     <script defer src="/ambient.js"></script>
   </head>
@@ -631,7 +632,7 @@
             <span class="value" id="timeValue">30.0</span>
           </div>
           <div class="stat">
-            <span class="label">hits</span>
+            <span class="label" id="hitsLabel">hits</span>
             <span class="value" id="hitsValue">0</span>
           </div>
           <div class="stat">
@@ -654,14 +655,14 @@
           <div class="panel" id="startPanel">
             <h1 class="float-title">aim trainer</h1>
             <p>30 seconds. tap every target before it shrinks away.</p>
-            <p class="best-line" id="startBest" hidden>best so far: <strong>0</strong> hits</p>
+            <p class="best-line" id="startBest" hidden>best so far: <strong>0</strong> <span id="startBestUnit">hits</span></p>
             <button class="start-btn" id="startBtn" type="button">start</button>
           </div>
 
           <div class="panel" id="endPanel" hidden>
             <h1 class="float-title">time up</h1>
             <div class="big-score" id="finalHits">0</div>
-            <div class="score-label">hits</div>
+            <div class="score-label" id="finalHitsUnit">hits</div>
             <div><span class="new-best" id="newBest" hidden>new best</span></div>
             <p id="finalLine">accuracy — · best 0</p>
             <p class="best-line" id="finalStreak"></p>
@@ -682,6 +683,18 @@
         <span class="menu-disabled" aria-disabled="true">about <span class="soon">SOON</span></span>
       </nav>
     </div>
+
+    <section class="leaderboard game-leaderboard" data-leaderboard-game="aim" aria-label="aim leaderboard">
+      <button class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="aimLeaderboardContent">
+        <span>leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="leaderboard-content" id="aimLeaderboardContent">
+        <div class="leaderboard-content-inner">
+          <div class="leaderboard-status" role="status" aria-live="polite">expand to load scores.</div>
+          <div class="leaderboard-rows" role="list" aria-label="top aim scores"></div>
+        </div>
+      </div>
+    </section>
 
     <script>
       (function () {
@@ -748,6 +761,7 @@
           if (best > 0) {
             startBest.hidden = false;
             startBest.querySelector("strong").textContent = String(best);
+            document.getElementById("startBestUnit").textContent = best === 1 ? "hit" : "hits";
           } else {
             startBest.hidden = true;
           }
@@ -759,6 +773,7 @@
 
         function renderHud(popHits) {
           hitsValue.textContent = String(hits);
+          document.getElementById("hitsLabel").textContent = hits === 1 ? "hit" : "hits";
           var acc = accuracy();
           accuracyValue.textContent = acc === null ? "—" : acc + "%";
           if (popHits) {
@@ -896,6 +911,7 @@
           renderBest();
 
           document.getElementById("finalHits").textContent = String(hits);
+          document.getElementById("finalHitsUnit").textContent = hits === 1 ? "hit" : "hits";
           document.getElementById("newBest").hidden = !isNewBest;
           var acc = accuracy();
           document.getElementById("finalLine").textContent =
@@ -907,7 +923,8 @@
           endPanel.hidden = false;
           overlay.classList.remove("hidden");
           announcer.textContent =
-            "time up. " + hits + " hits, accuracy " + (acc === null ? "none" : acc + " percent") + ".";
+            "time up. " + hits + (hits === 1 ? " hit" : " hits") + ", accuracy " +
+            (acc === null ? "none" : acc + " percent") + ".";
           document.getElementById("againBtn").focus({ preventScroll: true });
           if (window.QbamanLeaderboard) window.QbamanLeaderboard.offer("aim", hits);
         }

@@ -1,5 +1,5 @@
 var ALLOWED_ORIGIN = "https://qbaman.xyz";
-var GAMES = ["reaction", "snake", "aim"];
+var GAMES = ["reaction", "snake", "aim", "dino"];
 var LIMIT_PER_HOUR = 10;
 var MAX_ENTRIES = 50;
 var NAME_PATTERN = /^[A-Za-z0-9_ ]{1,16}$/;
@@ -49,7 +49,8 @@ function validateScore(game, score) {
   if (!GAMES.includes(game) || !Number.isInteger(score)) return false;
   if (game === "reaction") return score >= 80 && score <= 2000;
   if (game === "snake") return score >= 1 && score <= 500;
-  return score >= 1 && score <= 200;
+  if (game === "aim") return score >= 1 && score <= 200;
+  return score >= 1 && score <= 100000;
 }
 
 async function readScores(kv, game) {

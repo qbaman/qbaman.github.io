@@ -270,6 +270,7 @@
       }
     </style>
     <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/leaderboard.css" />
     <script defer src="/leaderboard.js"></script>
     <script defer src="/ambient.js"></script>
   </head>
@@ -320,6 +321,18 @@
 
     <main class="stage" id="stage" aria-live="polite"></main>
     <div class="best glow" id="best"></div>
+
+    <section class="leaderboard game-leaderboard" data-leaderboard-game="reaction" aria-label="reaction leaderboard">
+      <button class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="reactionLeaderboardContent">
+        <span>leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="leaderboard-content" id="reactionLeaderboardContent">
+        <div class="leaderboard-content-inner">
+          <div class="leaderboard-status" role="status" aria-live="polite">expand to load scores.</div>
+          <div class="leaderboard-rows" role="list" aria-label="top reaction scores"></div>
+        </div>
+      </div>
+    </section>
 
     <script>
       (function () {

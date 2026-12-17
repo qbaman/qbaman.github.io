@@ -129,6 +129,7 @@
     play.textContent='play again';
     pause.disabled=true;
     overlay.hidden=false;
+    if(window.QbamanLeaderboard) window.QbamanLeaderboard.offer('dino',score);
   }
   function step(now) {
     const dt=Math.min((now-lastTime)/1000,.032);

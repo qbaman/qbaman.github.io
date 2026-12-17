@@ -6,7 +6,8 @@
   var SCORE_RULES = {
     reaction: { min: 80, max: 2000, lowerIsBetter: true },
     snake: { min: 1, max: 500, lowerIsBetter: false },
-    aim: { min: 1, max: 200, lowerIsBetter: false }
+    aim: { min: 1, max: 200, lowerIsBetter: false },
+    dino: { min: 1, max: 100000, lowerIsBetter: false }
   };
 
   function readName() {
@@ -191,18 +192,19 @@
   }
 
   function formatScore(game, score) {
-    return game === "reaction" ? score + "ms" : game === "aim" ? score + " hits" : String(score);
+    if (game === "reaction") return score + "ms";
+    if (game === "aim") return score + (score === 1 ? " hit" : " hits");
+    if (game === "dino") return score + " m";
+    return String(score);
   }
 
-  function initListing() {
-    var section = document.getElementById("leaderboard");
-    if (!section) return;
-
-    var toggle = document.getElementById("leaderboardToggle");
-    var status = document.getElementById("leaderboardStatus");
-    var rows = document.getElementById("leaderboardRows");
-    var filters = section.querySelectorAll("[data-game]");
-    var currentGame = "all";
+  function initListing(section) {
+    var fixedGame = section.getAttribute("data-leaderboard-game");
+    var toggle = section.querySelector(".leaderboard-toggle");
+    var status = section.querySelector(".leaderboard-status");
+    var rows = section.querySelector(".leaderboard-rows");
+    var filters = section.querySelectorAll(".leaderboard-filter");
+    var currentGame = fixedGame || "all";
     var requestNumber = 0;
     var hasOpened = false;
 
@@ -225,8 +227,13 @@
           var header = document.createElement("div");
           header.className = "leaderboard-row leaderboard-head";
           header.setAttribute("aria-hidden", "true");
-          ["rank", "name", "score", "game"].forEach(function (label) {
-            addCell(header, "", label);
+          [
+            ["leaderboard-rank", "rank"],
+            ["leaderboard-name", "name"],
+            ["leaderboard-score", "score"],
+            ["leaderboard-game", "game"]
+          ].forEach(function (column) {
+            addCell(header, column[0], column[1]);
           });
           rows.appendChild(header);
           entries.forEach(function (entry, index) {
@@ -254,6 +261,16 @@
       row.appendChild(cell);
     }
 
+    section.addEventListener("pointerdown", function (event) {
+      event.stopPropagation();
+    });
+    section.addEventListener("click", function (event) {
+      event.stopPropagation();
+    });
+    section.addEventListener("keydown", function (event) {
+      event.stopPropagation();
+    });
+
     toggle.addEventListener("click", function () {
       var open = toggle.getAttribute("aria-expanded") !== "true";
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
@@ -277,5 +294,10 @@
   }
 
   window.QbamanLeaderboard = { offer: offer };
-  initListing();
+  var mainListing = document.getElementById("leaderboard");
+  if (mainListing) initListing(mainListing);
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-leaderboard-game]"),
+    initListing
+  );
 })();
