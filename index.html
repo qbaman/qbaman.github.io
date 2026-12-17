@@ -45,16 +45,28 @@
       }
       .corner-btn:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.38)}
       .corner-btn:active{transform:scale(.96)}
-      .menu-btn{right:16px}
-      .menu-btn .bars{position:relative;width:20px;height:12px}
+      /* Menu button — identical on every page: white ring, black
+         centre, subtle glow, two left-aligned lines (top longer). */
+      .menu-btn{
+        right:16px;width:44px;height:44px;
+        border:2px solid #fff;background:rgba(0,0,0,.85);
+        box-shadow:0 0 14px rgba(255,255,255,.35),0 0 34px rgba(255,255,255,.14),inset 0 0 12px rgba(255,255,255,.08);
+        transition:background .35s ease,border-color .35s ease,transform .35s ease,color .35s ease,box-shadow .35s ease;
+      }
+      .menu-btn:hover{
+        background:rgba(255,255,255,.08);border-color:#fff;
+        box-shadow:0 0 18px rgba(255,255,255,.5),0 0 44px rgba(255,255,255,.2),inset 0 0 12px rgba(255,255,255,.1);
+      }
+      .menu-btn .bars{position:relative;width:18px;height:11px}
       .menu-btn .bars span{
-        position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:var(--ink);
+        position:absolute;left:0;width:100%;height:2.5px;border-radius:999px;background:#fff;
+        box-shadow:0 0 6px rgba(255,255,255,.55);
         transition:transform .45s var(--ease),top .45s var(--ease),width .45s var(--ease);
       }
       .menu-btn .bars span:first-child{top:0}
-      .menu-btn .bars span:last-child{top:10px;width:68%}
-      .menu-btn[aria-expanded="true"] .bars span:first-child{top:5px;transform:rotate(45deg)}
-      .menu-btn[aria-expanded="true"] .bars span:last-child{top:5px;width:100%;transform:rotate(-45deg)}
+      .menu-btn .bars span:last-child{top:8.5px;width:62%}
+      .menu-btn[aria-expanded="true"] .bars span:first-child{top:4.25px;transform:rotate(45deg)}
+      .menu-btn[aria-expanded="true"] .bars span:last-child{top:4.25px;width:100%;transform:rotate(-45deg)}
       .sound-btn{left:16px;width:42px;height:42px;color:var(--muted)}
       .sound-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .sound-btn .waves{opacity:0;transition:opacity .25s ease}
@@ -167,7 +179,7 @@
       .overlay.open .panel{opacity:1;transform:none}
       .panel-head{
         display:flex;align-items:center;justify-content:flex-end;gap:14px;
-        padding:26px 86px 0 34px;flex:none;min-height:72px;
+        padding:26px 78px 0 34px;flex:none;min-height:72px;
       }
       .panel-kicker{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin:0}
       .icon-btn{
@@ -278,7 +290,7 @@
       @media (max-width:560px){
         .panel{width:100vw}
         .hero-inner{margin-left:0}
-        .panel-head{padding:22px 82px 0 84px}
+        .panel-head{padding:22px 74px 0 84px}
         .panel-body{padding:8px 26px 28px}
         .socials{margin-top:26px}
         .cursor-glow{width:120px;height:120px}
@@ -313,7 +325,7 @@
         <line class="slash" x1="21" y1="9" x2="16" y2="15"/>
       </svg>
     </button>
-    <button class="corner-btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="Open menu">
+    <button class="corner-btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="menu">
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
     </button>
     <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false" aria-label="Turn on motion — tilt your phone to move the name, shake it hard for a surprise" hidden>
@@ -366,10 +378,10 @@
                 </div>
               </li>
               <li class="menu-item">
-                <div class="menu-soon stagger" aria-hidden="true">
-                  <span class="label">more</span>
-                  <span class="soon-tag">SOON</span>
-                </div>
+                <button class="menu-link stagger" type="button" data-open="more">
+                  <span class="label">more<span class="hint">minigames</span></span>
+                  <span class="arr" aria-hidden="true">↗</span>
+                </button>
               </li>
             </ul>
           </div>
@@ -455,6 +467,20 @@
                       <span class="p-title">twitter</span>
                     </span>
                     <span class="p-desc">@amanisidiot</span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="view" data-view="more">
+            <h2 class="view-title">more</h2>
+            <ul class="project-list">
+              <li class="project">
+                <a class="stagger" href="/games/" aria-label="minigames — go to the games page">
+                  <span class="p-body">
+                    <span class="p-title">minigames</span>
+                    <span class="p-desc">snake &middot; reaction &middot; aim trainer</span>
                   </span>
                   <span class="p-arrow" aria-hidden="true">↗</span>
                 </a>
@@ -1128,8 +1154,14 @@
         var menuBtn = document.getElementById('menuBtn');
         var backBtn = document.getElementById('backBtn');
         var views = panel.querySelectorAll('.view');
-        var titles = { menu: 'menu', projects: 'projects', socials: 'socials', 'location-lab': 'location lab' };
-        var parents = { projects: 'menu', socials: 'menu', 'location-lab': 'projects' };
+        var titles = {
+          menu: 'menu', projects: 'projects', socials: 'socials',
+          'location-lab': 'location lab', more: 'more'
+        };
+        var parents = {
+          projects: 'menu', socials: 'menu', 'location-lab': 'projects',
+          more: 'menu'
+        };
         var current = 'menu', closeTimer = null;
         function showView(name, focusFirst) {
           current = name;
@@ -1146,30 +1178,50 @@
           panel.setAttribute('aria-label', titles[name] || 'menu');
           backBtn.hidden = name === 'menu';
           backBtn.setAttribute('aria-label',
-            parents[name] === 'projects' ? 'Back to projects' : 'Back to menu');
+            'Back to ' + (titles[parents[name]] || 'menu'));
           if (focusFirst) {
             var targetEl = name === 'menu' ? panel.querySelector('.menu-link') : backBtn;
             if (targetEl) targetEl.focus({ preventScroll: true });
           }
         }
-        function openOverlay() {
-          if (!overlay.hidden) return;
+        // Deep links from the shared menu on the other pages (the
+        // games pages link to /#socials, /#projects, /#more): open
+        // straight into that panel, back arrow and all, instead of
+        // landing on the homepage first.
+        function deepLinkView() {
+          var hash = (location.hash || '').replace(/^#/, '');
+          return (hash === 'socials' || hash === 'projects' || hash === 'more')
+            ? hash : null;
+        }
+        function openOverlay(view) {
           clearTimeout(closeTimer);
+          if (!overlay.hidden && overlay.classList.contains('open')) {
+            if (view) showView(view, true);
+            return;
+          }
           overlay.hidden = false;
-          showView('menu', false);
+          showView(view || 'menu', false);
           requestAnimationFrame(function () {
             requestAnimationFrame(function () { overlay.classList.add('open'); });
           });
           menuBtn.setAttribute('aria-expanded', 'true');
-          menuBtn.setAttribute('aria-label', 'Close menu');
-          var first = panel.querySelector('.menu-link');
+          menuBtn.setAttribute('aria-label', 'menu');
+          var first = view && view !== 'menu'
+            ? backBtn : panel.querySelector('.menu-link');
           if (first) first.focus({ preventScroll: true });
         }
         function closeOverlay() {
           if (overlay.hidden) return;
+          // Drop a deep-link hash so closing the menu doesn't leave
+          // /#socials behind to reopen it on refresh.
+          if (deepLinkView()) {
+            try {
+              history.replaceState(null, '', location.pathname + location.search);
+            } catch (err) {}
+          }
           overlay.classList.remove('open');
           menuBtn.setAttribute('aria-expanded', 'false');
-          menuBtn.setAttribute('aria-label', 'Open menu');
+          menuBtn.setAttribute('aria-label', 'menu');
           menuBtn.focus({ preventScroll: true });
           closeTimer = setTimeout(function () { overlay.hidden = true; }, 620);
         }
@@ -1199,6 +1251,14 @@
             else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
           }
         });
+        // Arriving on a deep link (or the hash changing to one)
+        // opens the menu on that panel.
+        window.addEventListener('hashchange', function () {
+          var view = deepLinkView();
+          if (view) openOverlay(view);
+        });
+        var startView = deepLinkView();
+        if (startView) openOverlay(startView);
       })();
     </script>
   </body>
