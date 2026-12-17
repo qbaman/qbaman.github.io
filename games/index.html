@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="data:," />
+    <title>games</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { scrollbar-color: rgba(255,255,255,.35) #000; }
+      body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: Arial, Helvetica, sans-serif;
+        font-weight: 700;
+        text-transform: lowercase;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a { color: inherit; text-decoration: none; }
+
+      /* soft light that follows the cursor, like the main site */
+      #glow {
+        position: fixed;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,0) 70%);
+        transform: translate(-50%, -50%);
+        left: 50%;
+        top: 40%;
+        opacity: 0;
+        transition: opacity .4s ease;
+        z-index: 0;
+      }
+      body.pointer #glow { opacity: 1; }
+
+      main {
+        position: relative;
+        z-index: 1;
+        min-height: 100dvh;
+        max-width: 1100px;
+        margin: 0 auto;
+        width: 100%;
+        padding:
+          max(env(safe-area-inset-top, 0px), 20px)
+          max(env(safe-area-inset-right, 0px), 24px)
+          max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 36px)
+          max(env(safe-area-inset-left, 0px), 24px);
+      }
+
+      .back {
+        display: inline-flex;
+        align-items: center;
+        font-size: 17px;
+        letter-spacing: .02em;
+        padding: 10px 4px 10px 0;
+        min-height: 44px;
+        color: rgba(255,255,255,.75);
+        text-shadow: 0 0 12px rgba(255,255,255,.35);
+        transition: color .2s ease, text-shadow .2s ease;
+      }
+      .back:hover, .back:focus-visible {
+        color: #fff;
+        text-shadow: 0 0 18px rgba(255,255,255,.7), 0 0 3px rgba(255,255,255,.9);
+        outline: none;
+      }
+
+      /* site menu, fixed so it stays on screen while the grid scrolls */
+      body.menu-open { overflow: hidden; }
+      /* circular icon button, same as the homepage: white ring, two
+         left-aligned bars (top longer than the bottom), no text */
+      .menu-btn {
+        position: fixed;
+        top: max(env(safe-area-inset-top, 0px), 16px);
+        right: max(env(safe-area-inset-right, 0px), 16px);
+        z-index: 60;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: rgba(0,0,0,.85);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        color: #fff;
+        box-shadow: 0 0 14px rgba(255,255,255,.35), inset 0 0 8px rgba(255,255,255,.08);
+        cursor: pointer;
+        transition: background .25s ease, box-shadow .25s ease, transform .25s ease;
+      }
+      .menu-btn:hover {
+        background: rgba(255,255,255,.08);
+        box-shadow: 0 0 22px rgba(255,255,255,.55), inset 0 0 10px rgba(255,255,255,.12);
+      }
+      .menu-btn:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+      .menu-btn:active { transform: scale(.96); }
+      .menu-btn .bars {
+        position: relative;
+        width: 17px;
+        height: 11px;
+      }
+      .menu-btn .bars span {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: #fff;
+        box-shadow: 0 0 6px rgba(255,255,255,.65);
+        transition: transform .45s cubic-bezier(.22,.8,.24,1), top .45s cubic-bezier(.22,.8,.24,1), width .45s cubic-bezier(.22,.8,.24,1);
+      }
+      .menu-btn .bars span:first-child { top: 0; }
+      .menu-btn .bars span:last-child { top: 9px; width: 68%; }
+      .menu-btn[aria-expanded="true"] .bars span:first-child {
+        top: 4.5px;
+        transform: rotate(45deg);
+      }
+      .menu-btn[aria-expanded="true"] .bars span:last-child {
+        top: 4.5px;
+        width: 100%;
+        transform: rotate(-45deg);
+      }
+
+      .menu-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        overflow: hidden;
+      }
+      .menu-overlay[hidden] { display: none; }
+      .menu-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,.82);
+        -webkit-backdrop-filter: blur(22px);
+        backdrop-filter: blur(22px);
+        opacity: 0;
+        transition: opacity .5s ease;
+      }
+      .menu-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(560px, 100vw);
+        display: flex;
+        flex-direction: column;
+        background: transparent;
+        text-align: right;
+        opacity: 0;
+        transform: translateX(48px);
+        transition: opacity .55s cubic-bezier(.22,.8,.24,1), transform .55s cubic-bezier(.22,.8,.24,1);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .menu-overlay.open .menu-backdrop { opacity: 1; }
+      .menu-overlay.open .menu-panel { opacity: 1; transform: none; }
+      .menu-panel-head {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        min-height: 76px;
+        padding:
+          max(env(safe-area-inset-top, 0px), 16px)
+          calc(max(env(safe-area-inset-right, 0px), 16px) + 52px)
+          0
+          24px;
+      }
+      .menu-kicker {
+        margin: 0;
+        font-size: 11px;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,.48);
+      }
+      .menu-close {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 50%;
+        background: transparent;
+        color: rgba(255,255,255,.78);
+        font: inherit;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background .25s ease, border-color .25s ease, color .25s ease, transform .25s ease;
+      }
+      .menu-close:hover, .menu-close:focus-visible {
+        background: rgba(255,255,255,.07);
+        border-color: rgba(255,255,255,.42);
+        color: #fff;
+        outline: none;
+      }
+      .menu-close:active { transform: scale(.94); }
+      .menu-panel-body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding: 12px clamp(24px, 6vw, 40px) 34px;
+      }
+      .menu-list { list-style: none; margin: 16px 0 0; padding: 0; }
+      .menu-item {
+        border-top: 1px solid rgba(255,255,255,.12);
+        transition: opacity .4s ease;
+      }
+      .menu-item:last-child { border-bottom: 1px solid rgba(255,255,255,.12); }
+      .menu-list:has(.menu-link:hover) .menu-item:not(:hover) { opacity: .32; }
+      .menu-link, .menu-soon {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 16px;
+        min-height: 44px;
+        padding: 24px 4px;
+        text-align: right;
+      }
+      .menu-link .label, .menu-soon .label {
+        font-size: clamp(34px, 8vw, 48px);
+        line-height: 1.02;
+        letter-spacing: -.03em;
+        text-shadow: 0 0 18px rgba(255,255,255,.28), 0 2px 28px rgba(0,0,0,.5);
+        transition: transform .45s cubic-bezier(.22,.8,.24,1);
+      }
+      .menu-link .arr {
+        font-size: 20px;
+        color: rgba(255,255,255,.48);
+        transition: transform .4s cubic-bezier(.22,.8,.24,1), color .25s ease;
+      }
+      .menu-link:hover .label, .menu-link:focus-visible .label { transform: translateX(-8px); }
+      .menu-link:hover .arr, .menu-link:focus-visible .arr {
+        transform: translate(3px, -3px);
+        color: #fff;
+      }
+      .menu-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
+      .menu-link[aria-current="page"] .label {
+        text-shadow: 0 0 24px rgba(255,255,255,.55), 0 0 4px rgba(255,255,255,.8);
+      }
+      .menu-soon { color: rgba(255,255,255,.42); cursor: default; }
+      .soon-tag {
+        flex: none;
+        font-size: 10.5px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        border: 1px solid rgba(255,255,255,.16);
+        border-radius: 999px;
+        padding: 5px 10px;
+        line-height: 1;
+      }
+      @media (max-height: 560px) {
+        .menu-link, .menu-soon { padding: 15px 4px; }
+        .menu-link .label, .menu-soon .label { font-size: 32px; }
+      }
+
+      h1 {
+        margin: 4px 0 0;
+        font-size: clamp(56px, 14vw, 110px);
+        line-height: .95;
+        letter-spacing: -.03em;
+        text-shadow: 0 0 26px rgba(255,255,255,.38), 0 0 4px rgba(255,255,255,.65);
+        animation: float 6s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-7px); }
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: clamp(28px, 5vh, 48px);
+      }
+
+      .card {
+        position: relative;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        aspect-ratio: 4 / 5;
+        padding: clamp(16px, 4vw, 26px);
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: 22px;
+        background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 60%);
+        box-shadow: 0 0 18px rgba(255,255,255,.06), inset 0 0 14px rgba(255,255,255,.04);
+        transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
+      }
+      a.card:hover, a.card:focus-visible {
+        transform: translateY(-5px);
+        border-color: rgba(255,255,255,.65);
+        box-shadow: 0 14px 34px rgba(0,0,0,.8), 0 0 30px rgba(255,255,255,.22), inset 0 0 18px rgba(255,255,255,.08);
+        outline: none;
+      }
+      a.card:active {
+        transform: translateY(-2px) scale(.99);
+        background-color: rgba(255,255,255,.05);
+      }
+
+      .motif {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        padding: 6px 0 10px;
+      }
+      .motif svg {
+        width: min(72%, 150px);
+        height: auto;
+        max-height: 100%;
+        overflow: visible;
+        filter: drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 3px rgba(255,255,255,.8));
+        transition: transform .3s ease;
+      }
+      a.card:hover .motif svg, a.card:focus-visible .motif svg { transform: scale(1.06); }
+
+      .card .name {
+        display: block;
+        font-size: clamp(22px, 6vw, 34px);
+        line-height: 1.05;
+        letter-spacing: -.02em;
+        text-shadow: 0 0 16px rgba(255,255,255,.32), 0 0 3px rgba(255,255,255,.55);
+      }
+      .card .desc {
+        display: block;
+        margin-top: 6px;
+        font-size: clamp(13px, 3.6vw, 16px);
+        line-height: 1.35;
+        color: rgba(255,255,255,.55);
+        letter-spacing: .01em;
+      }
+      .card .best {
+        align-self: flex-start;
+        display: inline-block;
+        margin-top: 12px;
+        font-size: 12.5px;
+        letter-spacing: .06em;
+        color: rgba(255,255,255,.85);
+        border: 1px solid rgba(255,255,255,.35);
+        border-radius: 999px;
+        padding: 5px 12px;
+        box-shadow: 0 0 12px rgba(255,255,255,.14), inset 0 0 8px rgba(255,255,255,.06);
+        white-space: nowrap;
+      }
+      .card .best.empty {
+        color: rgba(255,255,255,.38);
+        border-color: rgba(255,255,255,.16);
+        box-shadow: none;
+      }
+      .card .arrow {
+        position: absolute;
+        top: clamp(14px, 3.5vw, 22px);
+        right: clamp(16px, 4vw, 24px);
+        font-size: clamp(18px, 5vw, 26px);
+        color: rgba(255,255,255,.7);
+        text-shadow: 0 0 14px rgba(255,255,255,.45);
+        transition: transform .25s ease, color .25s ease;
+      }
+      a.card:hover .arrow, a.card:focus-visible .arrow {
+        transform: translate(4px, -4px);
+        color: #fff;
+      }
+
+      /* empty slots for games that don't exist yet */
+      .card.soon {
+        border-style: dashed;
+        border-color: rgba(255,255,255,.18);
+        background: none;
+        box-shadow: none;
+      }
+      .card.soon .motif svg {
+        filter: none;
+        opacity: .35;
+      }
+      .card.soon .name {
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        font-size: clamp(18px, 5vw, 26px);
+        color: rgba(255,255,255,.45);
+        text-shadow: none;
+      }
+      .card.soon .desc { color: rgba(255,255,255,.35); }
+
+      @media (min-width: 720px) {
+        main { padding-left: 48px; padding-right: 48px; }
+        .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+        .card { aspect-ratio: 1 / 1.04; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        h1 { animation: none; }
+        .card, .motif svg, .card .arrow, #glow, .menu-btn, .menu-btn .bars span, .menu-backdrop,
+        .menu-panel, .menu-close, .menu-item, .menu-link .label, .menu-link .arr { transition: none; }
+        a.card:hover, a.card:focus-visible { transform: none; }
+        .menu-link:hover .label, .menu-link:focus-visible .label,
+        .menu-link:hover .arr, .menu-link:focus-visible .arr { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="glow" aria-hidden="true"></div>
+
+    <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuOverlay" aria-label="menu"><span class="bars" aria-hidden="true"><span></span><span></span></span></button>
+
+    <div class="menu-overlay" id="menuOverlay" hidden>
+      <div class="menu-backdrop" id="menuBackdrop" aria-hidden="true"></div>
+      <section class="menu-panel" id="menuPanel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="menu-panel-head">
+          <p class="menu-kicker">MENU</p>
+          <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">&#215;</button>
+        </div>
+        <div class="menu-panel-body">
+          <nav aria-label="Site">
+            <ul class="menu-list">
+              <li class="menu-item">
+                <a class="menu-link" href="/">
+                  <span class="label">home</span>
+                  <span class="arr" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+              <li class="menu-item">
+                <a class="menu-link" href="/#socials">
+                  <span class="label">socials</span>
+                  <span class="arr" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+              <li class="menu-item">
+                <a class="menu-link" href="/#projects">
+                  <span class="label">projects</span>
+                  <span class="arr" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+              <li class="menu-item">
+                <a class="menu-link" href="/games/" aria-current="page">
+                  <span class="label">minigames</span>
+                  <span class="arr" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+              <li class="menu-item">
+                <div class="menu-soon" aria-disabled="true">
+                  <span class="label">about</span>
+                  <span class="soon-tag">SOON</span>
+                </div>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </section>
+    </div>
+
+    <main>
+      <a class="back" href="/">&#8592; aman</a>
+
+      <h1>games</h1>
+
+      <nav class="grid" aria-label="games">
+        <a class="card" href="/games/snake/">
+          <span class="arrow" aria-hidden="true">&#8599;</span>
+          <span class="motif" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 74 H62 V50 H34 V26 H78" stroke-width="9"/>
+              <circle cx="78" cy="26" r="7" fill="#fff" stroke="none"/>
+              <circle cx="102" cy="26" r="5" fill="#fff" stroke="none" opacity=".85"/>
+            </svg>
+          </span>
+          <span class="name">snake</span>
+          <span class="desc">eat, grow, don't hit yourself.</span>
+          <span class="best empty" data-best="qbaman-best-snake" data-unit="">no score yet</span>
+        </a>
+
+        <a class="card" href="/games/reaction/">
+          <span class="arrow" aria-hidden="true">&#8599;</span>
+          <span class="motif" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="#fff">
+              <path d="M70 4 L34 52 H56 L46 86 L88 36 H64 Z"/>
+            </svg>
+          </span>
+          <span class="name">reaction</span>
+          <span class="desc">wait for the flash, tap as fast as you can.</span>
+          <span class="best empty" data-best="qbaman-best-reaction" data-unit="ms">no score yet</span>
+        </a>
+
+        <a class="card" href="/games/aim/">
+          <span class="arrow" aria-hidden="true">&#8599;</span>
+          <span class="motif" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round">
+              <circle cx="60" cy="45" r="34" stroke-width="5"/>
+              <circle cx="60" cy="45" r="21" stroke-width="5" opacity=".75"/>
+              <circle cx="60" cy="45" r="6" fill="#fff" stroke="none"/>
+              <path d="M60 2 V16 M60 74 V88 M17 45 H31 M89 45 H103" stroke-width="5"/>
+            </svg>
+          </span>
+          <span class="name">aim trainer</span>
+          <span class="desc">30 seconds, hit the targets.</span>
+          <span class="best empty" data-best="qbaman-best-aim" data-unit=" hits">no score yet</span>
+        </a>
+
+        <div class="card soon" aria-hidden="true">
+          <span class="motif">
+            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round">
+              <circle cx="34" cy="45" r="5" fill="#fff" stroke="none"/>
+              <circle cx="60" cy="45" r="5" fill="#fff" stroke="none"/>
+              <circle cx="86" cy="45" r="5" fill="#fff" stroke="none"/>
+            </svg>
+          </span>
+          <span class="name">soon</span>
+          <span class="desc">more games on the way.</span>
+        </div>
+
+        <div class="card soon" aria-hidden="true">
+          <span class="motif">
+            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round">
+              <circle cx="34" cy="45" r="5" fill="#fff" stroke="none"/>
+              <circle cx="60" cy="45" r="5" fill="#fff" stroke="none"/>
+              <circle cx="86" cy="45" r="5" fill="#fff" stroke="none"/>
+            </svg>
+          </span>
+          <span class="name">soon</span>
+          <span class="desc">more games on the way.</span>
+        </div>
+
+        <div class="card soon" aria-hidden="true">
+          <span class="motif">
+            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round">
+              <circle cx="34" cy="45" r="5" fill="#fff" stroke="none"/>
+              <circle cx="60" cy="45" r="5" fill="#fff" stroke="none"/>
+              <circle cx="86" cy="45" r="5" fill="#fff" stroke="none"/>
+            </svg>
+          </span>
+          <span class="name">soon</span>
+          <span class="desc">more games on the way.</span>
+        </div>
+      </nav>
+    </main>
+
+    <script>
+      (function () {
+        // best scores saved by each game page in this browser
+        function readBest(key) {
+          var raw;
+          try { raw = localStorage.getItem(key); } catch (e) { return null; }
+          if (raw === null || raw === undefined) return null;
+          raw = String(raw).trim();
+          if (!raw) return null;
+          // tolerate a json value like {"score": 12}
+          if (raw.charAt(0) === '{') {
+            try {
+              var obj = JSON.parse(raw);
+              var v = obj.score != null ? obj.score
+                    : obj.best != null ? obj.best
+                    : obj.value != null ? obj.value
+                    : obj.ms != null ? obj.ms
+                    : obj.hits != null ? obj.hits : null;
+              return v === null ? null : String(v).trim();
+            } catch (e) { return null; }
+          }
+          return raw;
+        }
+
+        var pills = document.querySelectorAll('[data-best]');
+        for (var i = 0; i < pills.length; i++) {
+          var value = readBest(pills[i].getAttribute('data-best'));
+          if (value === null || value === '' || value === '0' && pills[i].getAttribute('data-unit') === 'ms') {
+            continue; // keep "no score yet"
+          }
+          var unit = pills[i].getAttribute('data-unit') || '';
+          // only append the unit to a plain number
+          var shown = /^\d+(\.\d+)?$/.test(value) ? value + unit : value;
+          pills[i].textContent = 'best: ' + shown;
+          pills[i].classList.remove('empty');
+        }
+
+        // cursor glow, desktop only in practice (no hover on touch)
+        var glow = document.getElementById('glow');
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced) {
+          var raf = null, x = 0, y = 0;
+          document.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            x = e.clientX; y = e.clientY;
+            document.body.classList.add('pointer');
+            if (!raf) {
+              raf = requestAnimationFrame(function () {
+                glow.style.left = x + 'px';
+                glow.style.top = y + 'px';
+                raf = null;
+              });
+            }
+          }, { passive: true });
+        }
+
+        // site menu overlay
+        var menuBtn = document.getElementById('menuBtn');
+        var menuOverlay = document.getElementById('menuOverlay');
+        var menuBackdrop = document.getElementById('menuBackdrop');
+        var menuPanel = document.getElementById('menuPanel');
+        var menuClose = document.getElementById('menuClose');
+        var menuOpen = false;
+        var menuCloseTimer = null;
+
+        function setMenu(open, returnFocus) {
+          menuOpen = open;
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          document.body.classList.toggle('menu-open', open);
+          if (menuCloseTimer) {
+            clearTimeout(menuCloseTimer);
+            menuCloseTimer = null;
+          }
+          if (open) {
+            menuOverlay.hidden = false;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                menuOverlay.classList.add('open');
+              });
+            });
+            menuClose.focus();
+          } else {
+            menuOverlay.classList.remove('open');
+            menuCloseTimer = setTimeout(function () {
+              menuOverlay.hidden = true;
+              menuCloseTimer = null;
+            }, reduced ? 0 : 550);
+            if (returnFocus) menuBtn.focus();
+          }
+        }
+
+        menuBtn.addEventListener('click', function () {
+          setMenu(!menuOpen, false);
+        });
+        menuClose.addEventListener('click', function () {
+          setMenu(false, true);
+        });
+        menuBackdrop.addEventListener('click', function () {
+          setMenu(false, true);
+        });
+        // tapping the panel away from a link or button also closes it
+        menuPanel.addEventListener('click', function (e) {
+          if (!e.target.closest('a, button, .menu-soon')) setMenu(false, true);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (!menuOpen) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            setMenu(false, true);
+          } else if (e.key === 'Tab') {
+            var focusables = [menuBtn, menuClose].concat(
+              Array.prototype.slice.call(menuPanel.querySelectorAll('a[href]'))
+            );
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
