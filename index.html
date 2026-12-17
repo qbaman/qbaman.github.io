@@ -295,7 +295,7 @@
       .show-ctas{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
       .github-cta-secondary{background:#000;color:#fff;border:1px solid var(--line-strong);box-shadow:none}
       @media (max-width:560px){
-        .panel{width:100vw}
+        .panel{width:calc(100vw - 44px)}
         .hero-inner{margin-left:0}
         .panel-head{padding:22px 74px 0 84px}
         .panel-body{padding:8px 26px 28px}
@@ -1186,10 +1186,14 @@
           menuBtn.focus({ preventScroll: true });
           closeTimer = setTimeout(function () { overlay.hidden = true; }, 620);
         }
+        function backOneLevel() {
+          if (current !== 'menu') showView(parents[current] || 'menu', true);
+          else closeOverlay();
+        }
         menuBtn.addEventListener('click', function () {
           if (overlay.hidden) openOverlay(); else closeOverlay();
         });
-        backdrop.addEventListener('click', closeOverlay);
+        backdrop.addEventListener('click', backOneLevel);
         backBtn.addEventListener('click', function () { showView(parents[current] || 'menu', true); });
         panel.querySelectorAll('[data-open]').forEach(function (btn) {
           btn.addEventListener('click', function () { showView(btn.getAttribute('data-open'), true); });
@@ -1197,7 +1201,7 @@
         document.addEventListener('keydown', function (e) {
           if (overlay.hidden) return;
           if (e.key === 'Escape') {
-            if (current !== 'menu') showView(parents[current] || 'menu', true); else closeOverlay();
+            backOneLevel();
           }
           if (e.key === 'Tab') {
             var focusables = [document.getElementById('soundBtn'), menuBtn, motionBtn].filter(function (el) {
