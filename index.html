@@ -4,32 +4,34 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description" content="aman — projects and links." />
     <link rel="icon" href="data:," />
     <title>aman</title>
     <style>
       :root{
-        --bg:#000;--ink:#f4f4f2;--muted:#a8a8b0;--faint:#7c7c85;
+        --bg:#000;--ink:#fff;--muted:#c6c6cd;--faint:#7c7c85;
         --line:rgba(255,255,255,.12);--line-strong:rgba(255,255,255,.22);
         --glass-soft:rgba(255,255,255,.06);--ease:cubic-bezier(.22,.8,.24,1);
       }
       *{box-sizing:border-box}
       [hidden]{display:none !important}
+      html{background:#000}
       html,body{height:100dvh;overflow:hidden}
       body{
-        margin:0;background:var(--bg);color:var(--ink);
+        margin:0;background:#000;color:var(--ink);
         font-family:Arial,Helvetica,sans-serif;font-weight:700;
         -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
         padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
       }
       a{color:inherit;text-decoration:none}
       button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2rem}
-      ::selection{background:#f4f4f2;color:#000}
+      ::selection{background:#fff;color:#000}
       :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
       .cursor-glow{
         position:fixed;left:0;top:0;z-index:24;pointer-events:none;
         width:150px;height:150px;border-radius:50%;
-        background:radial-gradient(circle, rgba(255,255,255,.16) 0%, rgba(255,255,255,.07) 32%, rgba(255,255,255,.02) 55%, transparent 72%);
+        background:radial-gradient(circle, rgba(255,255,255,.09) 0%, rgba(255,255,255,.04) 32%, rgba(255,255,255,.012) 55%, transparent 72%);
         opacity:0;will-change:transform,opacity;transition:opacity .45s ease;
       }
       .cursor-trail{
@@ -38,11 +40,10 @@
       .corner-btn{
         position:fixed;top:16px;z-index:30;width:52px;height:52px;border-radius:50%;
         display:grid;place-items:center;border:1px solid var(--line-strong);
-        background:rgba(255,255,255,.04);
-        backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-        transition:background .3s ease,border-color .3s ease,transform .3s ease,color .3s ease;
+        background:#000;
+        transition:background .35s ease,border-color .35s ease,transform .35s ease,color .35s ease;
       }
-      .corner-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.38)}
+      .corner-btn:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.38)}
       .corner-btn:active{transform:scale(.96)}
       .menu-btn{right:16px}
       .menu-btn .bars{position:relative;width:20px;height:12px}
@@ -65,17 +66,16 @@
         position:fixed;left:16px;z-index:30;height:42px;padding:0 16px;border-radius:999px;
         bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
         display:inline-flex;align-items:center;gap:9px;
-        border:1px solid var(--line-strong);background:rgba(255,255,255,.04);
-        backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+        border:1px solid var(--line-strong);background:#000;
         color:var(--muted);font-size:14px;letter-spacing:.01em;
-        transition:background .3s ease,border-color .3s ease,transform .3s ease,color .3s ease,opacity .6s ease;
+        transition:background .35s ease,border-color .35s ease,transform .35s ease,color .35s ease,opacity .6s ease;
       }
       .motion-btn .dot{
         width:7px;height:7px;border-radius:50%;flex:none;
         border:1px solid var(--faint);background:transparent;
         transition:background .3s ease,border-color .3s ease;
       }
-      .motion-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.38);color:var(--ink);opacity:1}
+      .motion-btn:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.38);color:var(--ink);opacity:1}
       .motion-btn:active{transform:scale(.96)}
       .motion-btn[aria-pressed="true"]{color:var(--ink);border-color:rgba(255,255,255,.42);opacity:.55}
       .motion-btn[aria-pressed="true"]:hover,.motion-btn[aria-pressed="true"]:focus-visible{opacity:1}
@@ -87,34 +87,56 @@
         display:grid;place-items:center;text-align:center;padding:24px;
       }
       .hero-inner{display:flex;flex-direction:column;align-items:center;will-change:transform;margin-left:clamp(0px,7vw,110px);perspective:700px}
-      .name-float{transform-origin:50% 50%;will-change:transform,filter,opacity}
-      body.zooming .name-float,body.zooming .socials{pointer-events:none}
+      .name-float{transform-origin:50% 50%;will-change:transform}
+      body.shaking .name-float,body.shaking .socials{pointer-events:none}
       h1{
         font-weight:700;font-size:clamp(84px,19vw,168px);line-height:.95;letter-spacing:-.045em;
-        margin:0;display:flex;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em;
+        /* Padding (cancelled by the negative margins) gives the glow
+           room inside the overflow mask that the entrance rise uses,
+           so the halo fades out instead of clipping at a hard edge. */
+        --gpy:clamp(34px,.34em,56px);--gpx:clamp(28px,.28em,48px);
+        margin:calc(var(--gpy) * -1) calc(var(--gpx) * -1) calc(var(--gpy) * -1.12);
+        display:flex;overflow:hidden;
+        padding:var(--gpy) var(--gpx) calc(var(--gpy) * 1.12);
       }
       h1{cursor:text;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
       h1 .ch{
         display:inline-block;will-change:transform;
+        /* Subtle glowing outline around the letters on pitch black. */
+        text-shadow:
+          0 0 2px rgba(255,255,255,.5),
+          0 0 14px rgba(255,255,255,.3),
+          0 0 34px rgba(255,255,255,.16),
+          0 0 62px rgba(255,255,255,.08);
         background-image:linear-gradient(var(--ink),var(--ink));
         background-repeat:no-repeat;
         background-position:var(--fill-x,0%) 0;
         background-size:0% 100%;
-        transition:background-size .28s var(--ease),color .2s ease;
+        transition:background-size .34s var(--ease),color .24s ease;
       }
       h1 .ch.sel{background-size:calc(100% - .045em) 100%;color:#000}
       h1 .ch:last-child.sel{background-size:100% 100%}
+      /* Once the entrance rise has finished the letters are handed
+         over to JS, so each one can jitter on its own when the
+         name shakes. */
+      h1.settled .ch{animation:none;transform:none}
       .socials{display:flex;gap:8px;margin-top:30px}
       .social{
         width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
         color:var(--muted);border:1px solid transparent;
-        transition:color .3s ease,background .3s ease,border-color .3s ease,transform .45s var(--ease);
+        transition:color .35s ease,background .35s ease,border-color .35s ease,transform .5s var(--ease);
       }
-      .social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .social svg{
+        width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+        /* Same soft glow as the name, following the logo's own outline. */
+        filter:drop-shadow(0 0 5px rgba(255,255,255,.45)) drop-shadow(0 0 15px rgba(255,255,255,.22));
+        transition:filter .35s ease;
+      }
       .social svg.x-icon{width:19px;height:19px;fill:currentColor;stroke:none}
       .social:hover{color:var(--ink);background:var(--glass-soft);border-color:var(--line-strong);transform:translateY(-3px)}
+      .social:hover svg{filter:drop-shadow(0 0 7px rgba(255,255,255,.7)) drop-shadow(0 0 22px rgba(255,255,255,.38))}
       @media (prefers-reduced-motion:no-preference){
-        h1 .ch{transform:translateY(112%);animation:ch-in 1.15s var(--ease) forwards}
+        h1 .ch{transform:translateY(180%);animation:ch-in 1.15s var(--ease) forwards}
         h1 .ch:nth-child(1){animation-delay:.12s}
         h1 .ch:nth-child(2){animation-delay:.22s}
         h1 .ch:nth-child(3){animation-delay:.32s}
@@ -129,8 +151,8 @@
       }
       .overlay{position:fixed;inset:0;z-index:20;overflow:hidden}
       .backdrop{
-        position:absolute;inset:0;background:rgba(0,0,0,.62);
-        backdrop-filter:blur(22px) saturate(1.1);-webkit-backdrop-filter:blur(22px) saturate(1.1);
+        position:absolute;inset:0;background:rgba(0,0,0,.82);
+        backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
         opacity:0;transition:opacity .55s ease;
       }
       .panel{
@@ -343,77 +365,48 @@
         var sensorBase = null, sensorBaseCount = 0;
         var socialsEl = document.querySelector('.socials');
         var mouseCur = { x: 0, y: 0 };
-        // Shake-to-zoom: shaking hard enough builds up energy (the name
-        // starts rattling and smoking as it nears the threshold), then
-        // the name shakes violently, bursts into smoke, zooms off the
-        // screen towards the viewer, and floats back in from far away.
-        var SHAKE_THRESHOLD = 140;
+        // Shake it: shaking hard enough builds up energy (the name
+        // rattles harder and harder, letters jittering, as it nears
+        // the threshold), then it just shakes a lot, violently, on
+        // the spot — no cloud, no flying off. The bar is deliberately
+        // high: properly aggressive, sustained shaking only, and
+        // keeping shaking while it goes keeps it going a bit longer.
+        var SHAKE_THRESHOLD = 380;
         var shakeEnergy = 0;
-        var zoom = { active: false, start: 0, cooldownUntil: 0, burstDone: false, landDone: false };
-        var smoke = [];
+        var shakeFx = {
+          active: false, start: 0, endAt: 0, maxEnd: 0, cooldownUntil: 0
+        };
         function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-        function spawnSmoke(cx, cy, count, spreadX, spreadY, speed, size) {
-          for (var i = 0; i < count; i++) {
-            if (smoke.length > 240) smoke.shift();
-            var ang = Math.random() * Math.PI * 2;
-            var sp = speed * (0.25 + Math.random() * 0.75);
-            smoke.push({
-              x: cx + (Math.random() - 0.5) * spreadX,
-              y: cy + (Math.random() - 0.5) * spreadY,
-              vx: Math.cos(ang) * sp,
-              vy: Math.sin(ang) * sp * 0.55 - 26 - Math.random() * 34,
-              r: size * (0.45 + Math.random() * 0.8),
-              growth: 34 + Math.random() * 52,
-              born: performance.now(),
-              life: 950 + Math.random() * 1050,
-              peak: 0.14 + Math.random() * 0.17,
-              shade: Math.random() < 0.3 ? 128 : 214,
-              seed: Math.random() * 6.28
-            });
-          }
+        function smoothstep(p) {
+          p = clamp(p, 0, 1);
+          return p * p * (3 - 2 * p);
         }
-        function nameCentre() {
-          var r = nameFloat.getBoundingClientRect();
-          return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
-        }
-        function whoosh() {
-          // A soft filtered-noise sweep under the zoom, only if the
-          // ambient sound is already running and not muted.
-          if (!audio || !soundOn || audio.ctx.state !== 'running') return;
-          var ctx = audio.ctx, t0 = ctx.currentTime;
-          var len = Math.floor(ctx.sampleRate * 1.1);
-          var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-          var data = buffer.getChannelData(0);
-          for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-          var src = ctx.createBufferSource(); src.buffer = buffer;
-          var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
-          bp.frequency.setValueAtTime(280, t0);
-          bp.frequency.exponentialRampToValueAtTime(2600, t0 + 0.55);
-          bp.frequency.exponentialRampToValueAtTime(320, t0 + 1.05);
-          var g = ctx.createGain();
-          g.gain.setValueAtTime(0, t0);
-          g.gain.linearRampToValueAtTime(0.11, t0 + 0.5);
-          g.gain.linearRampToValueAtTime(0, t0 + 1.1);
-          src.connect(bp); bp.connect(g); g.connect(ctx.destination);
-          src.start(t0);
-        }
-        function triggerZoom() {
+        function triggerShake() {
           var now = performance.now();
-          if (reduced || zoom.active || now < zoom.cooldownUntil) return false;
+          if (reduced) return false;
+          if (shakeFx.active) {
+            // Still shaking hard while it shakes: it goes on a bit
+            // longer, up to a cap so it always settles.
+            if (now > shakeFx.start + 700 && shakeFx.endAt < shakeFx.maxEnd) {
+              shakeFx.endAt = Math.min(shakeFx.maxEnd, Math.max(shakeFx.endAt, now + 1500));
+            }
+            shakeEnergy = 0;
+            return true;
+          }
+          if (now < shakeFx.cooldownUntil) return false;
           var ov = document.getElementById('overlay');
           if (ov && !ov.hidden) return false;
-          zoom.active = true;
-          zoom.start = now;
-          zoom.burstDone = false;
-          zoom.landDone = false;
+          shakeFx.active = true;
+          shakeFx.start = now;
+          shakeFx.endAt = now + 3100;
+          shakeFx.maxEnd = now + 6800;
           shakeEnergy = 0;
-          document.body.classList.add('zooming');
+          document.body.classList.add('shaking');
           document.querySelectorAll('h1 .ch.sel').forEach(function (el) {
             el.classList.remove('sel');
           });
           if (socialsEl) socialsEl.style.animation = 'none';
-          if (navigator.vibrate) { try { navigator.vibrate([55, 40, 130]); } catch (err) {} }
-          whoosh();
+          if (navigator.vibrate) { try { navigator.vibrate([60, 40, 60, 40, 60, 40, 120]); } catch (err) {} }
           return true;
         }
         if (!reduced && canvas.getContext) {
@@ -431,36 +424,58 @@
           var pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
           var target = { x: pos.x, y: pos.y };
           var points = [];
-          var LIFE = 620; // ms a trail point lives before fully fading
+          var LIFE = 700; // ms a trail point lives before fully fading
           var active = false, touching = false, lastMove = 0;
           // Desktop equivalent of the phone shake: whipping the mouse
-          // back and forth hard enough triggers the same zoom.
-          var mouseShake = { lastX: null, lastT: 0, lastSign: 0, flips: [] };
+          // back and forth hard and fast enough — in any direction —
+          // triggers the same shake. The bar is high: a dozen
+          // fast reversals inside a second and a half.
+          var mouseShake = {
+            lastX: null, lastY: null, lastT: 0,
+            svx: 0, svy: 0, fastVx: 0, fastVy: 0, fastT: 0, flips: []
+          };
           function trackMouseShake(e) {
             if (e.pointerType !== 'mouse') return;
             var now = performance.now();
             if (mouseShake.lastX !== null && now > mouseShake.lastT) {
-              var vx = (e.clientX - mouseShake.lastX) / (now - mouseShake.lastT);
-              if (Math.abs(vx) > 1.15) {
-                var sign = vx > 0 ? 1 : -1;
-                if (mouseShake.lastSign && sign !== mouseShake.lastSign) {
+              var dtMs = now - mouseShake.lastT;
+              var vx = (e.clientX - mouseShake.lastX) / dtMs;
+              var vy = (e.clientY - mouseShake.lastY) / dtMs;
+              // Smoothed velocity, so jitter between events doesn't
+              // register as direction changes.
+              mouseShake.svx += (vx - mouseShake.svx) * 0.55;
+              mouseShake.svy += (vy - mouseShake.svy) * 0.55;
+              var speed = Math.hypot(mouseShake.svx, mouseShake.svy);
+              if (speed > 2.0) {
+                var fastSpeed = Math.hypot(mouseShake.fastVx, mouseShake.fastVy);
+                var dot = mouseShake.svx * mouseShake.fastVx +
+                  mouseShake.svy * mouseShake.fastVy;
+                if (fastSpeed > 2.0 && now - mouseShake.fastT < 380 &&
+                    dot < -0.35 * speed * fastSpeed) {
                   mouseShake.flips.push(now);
                   mouseShake.flips = mouseShake.flips.filter(function (t) {
-                    return now - t < 900;
+                    return now - t < 1500;
                   });
-                  if (mouseShake.flips.length >= 3) {
-                    shakeEnergy = Math.max(shakeEnergy,
-                      SHAKE_THRESHOLD * Math.min(0.85, mouseShake.flips.length / 7));
-                  }
                   if (mouseShake.flips.length >= 6) {
-                    mouseShake.flips = [];
-                    triggerZoom();
+                    shakeEnergy = Math.max(shakeEnergy,
+                      SHAKE_THRESHOLD * Math.min(0.8, mouseShake.flips.length / 16));
                   }
+                  if (mouseShake.flips.length >= 12) {
+                    mouseShake.flips = [];
+                    triggerShake();
+                  }
+                  mouseShake.fastVx = mouseShake.svx;
+                  mouseShake.fastVy = mouseShake.svy;
+                  mouseShake.fastT = now;
+                } else if (fastSpeed <= 2.0 || now - mouseShake.fastT >= 380) {
+                  mouseShake.fastVx = mouseShake.svx;
+                  mouseShake.fastVy = mouseShake.svy;
+                  mouseShake.fastT = now;
                 }
-                mouseShake.lastSign = sign;
               }
             }
             mouseShake.lastX = e.clientX;
+            mouseShake.lastY = e.clientY;
             mouseShake.lastT = now;
           }
           function addPoint(x, y) {
@@ -501,27 +516,33 @@
             glow.style.opacity = '0';
           });
           var lastFrame = 0;
+          var lettersJittered = false;
           (function loop(now) {
             var dtMs = lastFrame ? Math.min(now - lastFrame, 50) : 16.7;
             var dt = dtMs / 1000;
             lastFrame = now;
+            // Frame-rate-independent damping: every ease below is tuned
+            // in seconds, so motion feels identical at 60Hz and 120Hz.
+            var damp = function (lambda) { return 1 - Math.exp(-lambda * dt); };
             // Glow eases after the cursor (GSAP-style lag), no idle drift.
-            pos.x += (target.x - pos.x) * 0.16;
-            pos.y += (target.y - pos.y) * 0.16;
+            pos.x += (target.x - pos.x) * damp(9);
+            pos.y += (target.y - pos.y) * damp(9);
             glow.style.transform = 'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,0) translate(-50%,-50%)';
             if (!touching && now - lastMove > 2600) glow.style.opacity = '0';
-            // Shake energy bleeds away, so it takes a sustained hard
-            // shake — not one knock — to set the zoom off.
-            if (!zoom.active && shakeEnergy > 0) {
-              shakeEnergy *= Math.exp(-dtMs / 520);
+            // Shake energy bleeds away fast, so it takes a sustained,
+            // aggressive shake — not one knock, not a casual wobble —
+            // to set it off. It keeps bleeding during the shake
+            // too, so extending it takes real continued effort.
+            if (shakeEnergy > 0) {
+              shakeEnergy *= Math.exp(-dtMs / 400);
               if (shakeEnergy < 0.5) shakeEnergy = 0;
             }
             // Sensor motion eases in/out and is smoothed, so the name
             // glides with the phone instead of jittering.
-            sensorAmt += ((sensorOn ? 1 : 0) - sensorAmt) * 0.08;
+            sensorAmt += ((sensorOn ? 1 : 0) - sensorAmt) * damp(4.5);
             ['x', 'y', 'rx', 'ry', 'rz'].forEach(function (k) {
               var goal = sensorOn ? sensorTarget[k] : 0;
-              sensorCur[k] += (goal - sensorCur[k]) * 0.12;
+              sensorCur[k] += (goal - sensorCur[k]) * damp(6.5);
             });
             var nx = clamp((pos.x / window.innerWidth - 0.5) * 2, -1, 1);
             var ny = clamp((pos.y / window.innerHeight - 0.5) * 2, -1, 1);
@@ -535,16 +556,16 @@
             // leaning and turning to follow the cursor around the
             // screen. It relaxes back when the cursor leaves or a
             // touch ends.
-            floatAmt += (1 - floatAmt) * 0.008;
+            floatAmt += (1 - floatAmt) * damp(0.45);
             var tiltTargetX = 0, tiltTargetY = 0;
             if (pointerPresent) {
               tiltTargetY = nx * 16;
               tiltTargetX = -ny * 12;
             }
-            tiltX += (tiltTargetX - tiltX) * 0.085;
-            tiltY += (tiltTargetY - tiltY) * 0.085;
-            mouseCur.x += ((pointerPresent ? nx : 0) - mouseCur.x) * 0.065;
-            mouseCur.y += ((pointerPresent ? ny : 0) - mouseCur.y) * 0.065;
+            tiltX += (tiltTargetX - tiltX) * damp(5);
+            tiltY += (tiltTargetY - tiltY) * damp(5);
+            mouseCur.x += ((pointerPresent ? nx : 0) - mouseCur.x) * damp(3.8);
+            mouseCur.y += ((pointerPresent ? ny : 0) - mouseCur.y) * damp(3.8);
             var t = now / 1000;
             var dx = (Math.sin(t * 0.32) * 15 + Math.sin(t * 0.117 + 1.7) * 7) * floatAmt;
             var dy = (Math.cos(t * 0.24) * 10 + Math.sin(t * 0.171 + 0.6) * 5) * floatAmt;
@@ -559,91 +580,61 @@
             rot += sensorCur.rz * sensorAmt;
             var totalTiltX = clamp(tiltX + sensorCur.rx * sensorAmt, -26, 26);
             var totalTiltY = clamp(tiltY + sensorCur.ry * sensorAmt, -30, 30);
-            // Building shake: the name rattles harder and starts to
-            // smoke as it nears the threshold, so you can feel it coming.
+            // Building shake: the name rattles harder and harder as
+            // it nears the threshold, so you can feel it coming.
+            // Layered sines keep the rattle smooth rather than jittery.
             var shakeRatio = clamp(shakeEnergy / SHAKE_THRESHOLD, 0, 1);
-            if (!zoom.active && shakeRatio > 0.04) {
-              var rattle = shakeRatio * 8;
-              dx += Math.sin(now * 0.085) * rattle;
-              dy += Math.cos(now * 0.11) * rattle * 0.7;
-              rot += Math.sin(now * 0.095) * shakeRatio * 2.4;
-              if (shakeRatio > 0.5 && Math.random() < 0.45) {
-                var wc = nameCentre();
-                spawnSmoke(wc.x, wc.y, 1, wc.w * 0.9, wc.h * 0.7, 40, 18);
-              }
+            if (!shakeFx.active && shakeRatio > 0.04) {
+              var rattle = smoothstep(shakeRatio) * 16;
+              dx += (Math.sin(now * 0.055) + 0.55 * Math.sin(now * 0.094 + 1.7)) * rattle * 0.8;
+              dy += (Math.cos(now * 0.069 + 0.6) + 0.55 * Math.sin(now * 0.108)) * rattle * 0.55;
+              rot += Math.sin(now * 0.062) * shakeRatio * 4;
             }
-            // The zoom sequence: big shake with smoke, blast off the
-            // screen towards the viewer, a beat of empty smoke, then
-            // float back in from far away and land with a puff.
-            var zoomBlur = 0, zoomOpacity = 1;
+            // The shake itself: violent, on the spot. Cursor/sensor
+            // travel and the 3D tilt damp down so the word stays put
+            // while it rattles — big layered-sine swings, a hard
+            // twist, a scale pulse, and the whole hero (socials
+            // included) shuddering with it. Amplitude scales down a
+            // little on narrow screens so it shakes a lot without
+            // slamming off the edges. Then it settles back into the
+            // float; nothing snaps and nothing leaves the screen.
+            var shakeEnv = 0;
             var heroShakeX = 0, heroShakeY = 0;
-            var socialOpacity = null, socialScale = 1;
-            if (zoom.active) {
-              var ze = now - zoom.start;
-              var c;
-              if (ze < 650) {
-                var zp = ze / 650;
-                var amp = 7 + 27 * zp;
-                dx += Math.sin(now * 0.09) * amp + Math.sin(now * 0.157 + 1.3) * amp * 0.45;
-                dy += Math.cos(now * 0.113) * amp * 0.72;
-                rot += Math.sin(now * 0.101) * (2.5 + 6 * zp);
-                scale *= 1 + 0.05 * Math.sin(now * 0.13) * zp;
-                heroShakeX = Math.sin(now * 0.121) * 5 * zp;
-                heroShakeY = Math.cos(now * 0.143) * 4 * zp;
-                c = nameCentre();
-                spawnSmoke(c.x, c.y, 3, c.w * 0.95, c.h * 0.8, 55 + 130 * zp, 20 + 16 * zp);
-                socialOpacity = 1 - 0.25 * zp;
-              } else if (ze < 1200) {
-                var zp2 = (ze - 650) / 550;
-                var ease = zp2 * zp2 * zp2;
-                if (!zoom.burstDone) {
-                  zoom.burstDone = true;
-                  c = nameCentre();
-                  spawnSmoke(c.x, c.y, 54, c.w * 0.8, c.h * 0.7, 310, 30);
-                }
-                scale *= 1 + ease * 17;
-                zoomBlur = ease * 10;
-                zoomOpacity = 1 - clamp((zp2 - 0.5) / 0.5, 0, 1);
-                dy -= ease * 36;
-                rot += ease * 8;
-                heroShakeX = Math.sin(now * 0.14) * 3 * (1 - zp2);
-                heroShakeY = Math.cos(now * 0.16) * 2.5 * (1 - zp2);
-                socialOpacity = 0.75 - 0.55 * zp2;
-                socialScale = 1 - 0.1 * zp2;
-              } else if (ze < 1550) {
-                scale *= 18;
-                zoomOpacity = 0;
-                zoomBlur = 10;
-                socialOpacity = 0.2;
-                socialScale = 0.9;
-              } else if (ze < 2500) {
-                var zp3 = (ze - 1550) / 950;
-                var back = 1 + 2.2 * Math.pow(zp3 - 1, 3) + 1.2 * Math.pow(zp3 - 1, 2);
-                if (!zoom.landDone && zp3 > 0.8) {
-                  zoom.landDone = true;
-                  c = nameCentre();
-                  spawnSmoke(c.x, c.y + c.h * 0.32, 38, c.w * 0.85, c.h * 0.35, 215, 24);
-                }
-                scale *= Math.max(0.03, back);
-                zoomOpacity = clamp(zp3 * 3, 0, 1);
-                zoomBlur = (1 - zp3) * 8;
-                dy += (1 - zp3) * -30;
-                rot += (1 - zp3) * -9;
-                socialOpacity = 0.2 + 0.8 * zp3;
-                socialScale = 0.9 + 0.1 * zp3;
-              } else {
-                zoom.active = false;
-                zoom.cooldownUntil = now + 1300;
-                document.body.classList.remove('zooming');
-                nameFloat.style.filter = '';
-                nameFloat.style.opacity = '';
+            var socialScale = 1;
+            if (shakeFx.active) {
+              var ze = now - shakeFx.start;
+              var remaining = shakeFx.endAt - now;
+              if (remaining <= 0) {
+                shakeFx.active = false;
+                shakeFx.cooldownUntil = now + 2200;
+                document.body.classList.remove('shaking');
                 if (socialsEl) {
                   // Their entrance animation (now switched off) was
                   // what held them visible, so pin opacity back on.
                   socialsEl.style.opacity = '1';
                   socialsEl.style.transform = '';
                 }
+              } else {
+                var settle = smoothstep(remaining / 680);
+                shakeEnv = smoothstep(ze / 200) * settle;
+                dx -= mouseCur.x * 48 * 0.85 * shakeEnv;
+                dy -= mouseCur.y * 32 * 0.85 * shakeEnv;
+                dx -= sensorCur.x * sensorAmt * 0.7 * shakeEnv;
+                dy -= sensorCur.y * sensorAmt * 0.7 * shakeEnv;
+                totalTiltX *= 1 - 0.65 * shakeEnv;
+                totalTiltY *= 1 - 0.65 * shakeEnv;
+                var amp = 36 * shakeEnv * clamp(window.innerWidth / 900, 0.62, 1);
+                dx += (Math.sin(now * 0.074) + 0.55 * Math.sin(now * 0.121 + 1.7)) * amp * 0.72;
+                dy += (Math.cos(now * 0.086 + 0.6) + 0.55 * Math.sin(now * 0.139)) * amp * 0.52;
+                rot += Math.sin(now * 0.089) * 7 * shakeEnv;
+                scale *= 1 + 0.05 * Math.sin(now * 0.104) * shakeEnv;
+                heroShakeX = Math.sin(now * 0.081) * 7 * shakeEnv;
+                heroShakeY = Math.cos(now * 0.097) * 5.5 * shakeEnv;
+                socialScale = 1 + 0.09 * Math.sin(now * 0.112) * shakeEnv;
               }
+            } else if (shakeRatio > 0.72) {
+              // Nearly there: letters ramp up towards full shake.
+              shakeEnv = ((shakeRatio - 0.72) / 0.28) * 0.4;
             }
             heroInner.style.transform = 'translate3d(' + (px + heroShakeX).toFixed(2) + 'px,' + (py + heroShakeY).toFixed(2) + 'px,0)';
             nameFloat.style.transform =
@@ -652,17 +643,30 @@
               ' rotateY(' + totalTiltY.toFixed(3) + 'deg)' +
               ' rotate(' + rot.toFixed(3) + 'deg)' +
               ' scale(' + scale.toFixed(4) + ')';
-            if (zoom.active) {
-              nameFloat.style.filter = zoomBlur > 0.1 ? 'blur(' + zoomBlur.toFixed(1) + 'px)' : '';
-              nameFloat.style.opacity = zoomOpacity.toFixed(3);
-              if (socialsEl && socialOpacity !== null) {
-                socialsEl.style.opacity = socialOpacity.toFixed(3);
-                socialsEl.style.transform =
-                  'translateY(' + ((1 - socialScale) * 40).toFixed(1) + 'px)' +
-                  ' scale(' + socialScale.toFixed(3) + ')';
-              }
+            if (shakeFx.active && socialsEl) {
+              socialsEl.style.transform = 'scale(' + socialScale.toFixed(3) + ')';
             }
-            // Fading trail: each segment thins and fades with age.
+            // Each letter shakes on its own — offsetting and
+            // twisting against its neighbours — and starts doing
+            // it during the build-up, too.
+            var letterEnv = shakeFx.active ? shakeEnv
+              : Math.max(shakeEnv, smoothstep((shakeRatio - 0.35) / 0.65) * 0.7);
+            if (letterEnv > 0.01 && letters) {
+              lettersJittered = true;
+              letters.forEach(function (el, i) {
+                var lx = (Math.sin(now * 0.088 + i * 1.9) * 15 +
+                  Math.sin(now * 0.141 + i * 3.1) * 6.5) * letterEnv;
+                var ly = Math.cos(now * 0.103 + i * 2.4) * 11.5 * letterEnv;
+                var lr = Math.sin(now * 0.076 + i * 1.3) * 11 * letterEnv;
+                el.style.transform = 'translate(' + lx.toFixed(2) + 'px,' +
+                  ly.toFixed(2) + 'px) rotate(' + lr.toFixed(2) + 'deg)';
+              });
+            } else if (lettersJittered && letters) {
+              lettersJittered = false;
+              letters.forEach(function (el) { el.style.transform = ''; });
+            }
+            // Fading trail: curved segments through the midpoints of
+            // the sampled points, thinning and fading with age.
             ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx2d.clearRect(0, 0, window.innerWidth, window.innerHeight);
             while (points.length && now - points[0].t > LIFE) points.shift();
@@ -675,41 +679,23 @@
                   var age = (now - b.t) / LIFE;
                   if (age >= 1) continue;
                   var fade = 1 - age;
-                  fade = fade * fade;
+                  fade = fade * fade * (3 - 2 * fade);
+                  var prev = points[Math.max(0, i - 2)];
+                  var next = points[Math.min(points.length - 1, i + 1)];
                   ctx2d.beginPath();
-                  ctx2d.moveTo(a.x, a.y);
-                  ctx2d.lineTo(b.x, b.y);
+                  ctx2d.moveTo((prev.x + a.x) / 2, (prev.y + a.y) / 2);
+                  ctx2d.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+                  ctx2d.quadraticCurveTo(b.x, b.y, (b.x + next.x) / 2, (b.y + next.y) / 2);
                   if (pass === 0) {
-                    ctx2d.strokeStyle = 'rgba(255,255,255,' + (0.05 * fade).toFixed(3) + ')';
+                    ctx2d.strokeStyle = 'rgba(255,255,255,' + (0.04 * fade).toFixed(3) + ')';
                     ctx2d.lineWidth = 16 * fade + 2;
                   } else {
-                    ctx2d.strokeStyle = 'rgba(255,255,255,' + (0.38 * fade).toFixed(3) + ')';
+                    ctx2d.strokeStyle = 'rgba(255,255,255,' + (0.32 * fade).toFixed(3) + ')';
                     ctx2d.lineWidth = 2.2 * fade + 0.4;
                   }
                   ctx2d.stroke();
                 }
               }
-            }
-            // Smoke: soft puffs that billow out, rise and dissolve.
-            for (var s = smoke.length - 1; s >= 0; s--) {
-              var p = smoke[s];
-              var lifeP = (now - p.born) / p.life;
-              if (lifeP >= 1) { smoke.splice(s, 1); continue; }
-              p.x += (p.vx + Math.sin(now * 0.002 + p.seed) * 14) * dt;
-              p.y += p.vy * dt;
-              p.vx *= 1 - 0.9 * dt;
-              p.vy = p.vy * (1 - 0.7 * dt) - 16 * dt;
-              p.r += p.growth * dt;
-              var alpha = p.peak * Math.min(lifeP * 6, 1) * Math.pow(1 - lifeP, 1.25);
-              if (alpha <= 0.002) continue;
-              var grad = ctx2d.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-              grad.addColorStop(0, 'rgba(' + p.shade + ',' + p.shade + ',' + (p.shade + 6) + ',' + alpha.toFixed(3) + ')');
-              grad.addColorStop(0.55, 'rgba(' + p.shade + ',' + p.shade + ',' + (p.shade + 6) + ',' + (alpha * 0.45).toFixed(3) + ')');
-              grad.addColorStop(1, 'rgba(' + p.shade + ',' + p.shade + ',' + (p.shade + 6) + ',0)');
-              ctx2d.fillStyle = grad;
-              ctx2d.beginPath();
-              ctx2d.arc(p.x, p.y, p.r, 0, 6.2832);
-              ctx2d.fill();
             }
             requestAnimationFrame(loop);
           })(performance.now());
@@ -719,6 +705,12 @@
         // reversing shrinks it, leaving clears it.
         var nameEl = document.querySelector('h1');
         var letters = nameEl.querySelectorAll('.ch');
+        // Hand the letters over from their entrance animation to JS
+        // once the rise has finished, so the shake jitter can move
+        // each one independently.
+        if (!reduced) {
+          setTimeout(function () { nameEl.classList.add('settled'); }, 1750);
+        }
         var anchorIdx = null, clearTimer = null;
         function letterIndexAt(x) {
           var rects = [];
@@ -739,14 +731,22 @@
           anchorIdx = null;
           letters.forEach(function (el) { el.classList.remove('sel'); });
         }
+        function overLetters(e) {
+          // The heading box is padded out for the glow; selection
+          // only counts over the letters themselves.
+          var r = letters[0].getBoundingClientRect();
+          return e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4;
+        }
         nameEl.addEventListener('pointerenter', function (e) {
-          if (e.pointerType === 'touch') return;
+          if (e.pointerType === 'touch' || !overLetters(e)) return;
           clearTimeout(clearTimer);
           anchorIdx = letterIndexAt(e.clientX);
           paintSelection(e.clientX);
         });
         nameEl.addEventListener('pointermove', function (e) {
           if (e.pointerType === 'touch' && e.buttons === 0) return;
+          if (!overLetters(e)) { clearSelection(); return; }
+          if (anchorIdx === null) anchorIdx = letterIndexAt(e.clientX);
           paintSelection(e.clientX);
         }, { passive: true });
         nameEl.addEventListener('pointerdown', function (e) {
@@ -826,12 +826,15 @@
             sensorTarget.rz = clamp(-dAlpha * 0.12, -10, 10);
           }
         }
-        // Shake detection: hard acceleration builds energy faster than
-        // it decays (see the loop), so a proper shake — not walking,
-        // tilting or picking the phone up — crosses the threshold.
+        // Shake detection: only properly aggressive acceleration
+        // builds energy faster than it decays (see the loop), so it
+        // takes a sustained hard shake — not walking, tilting,
+        // picking the phone up or a casual wobble — to cross the
+        // threshold. While the shake runs, continued hard shaking
+        // builds towards extending it instead.
         var gravityEst = null, lastMotionT = 0;
         function onDeviceMotion(e) {
-          if (!sensorOn || zoom.active) return;
+          if (!sensorOn) return;
           var mag = null;
           var a = e.acceleration;
           if (a && a.x !== null && a.x !== undefined) {
@@ -843,15 +846,22 @@
             gravityEst.x += (g.x - gravityEst.x) * 0.08;
             gravityEst.y += (g.y - gravityEst.y) * 0.08;
             gravityEst.z += (g.z - gravityEst.z) * 0.08;
-            mag = Math.hypot(g.x - gravityEst.x, g.y - gravityEst.y, g.z - gravityEst.z);
+            mag = Math.hypot(g.x - gravityEst.x, g.y - gravityEst.y,
+              g.z - gravityEst.z);
           }
           if (mag === null) return;
           var now = performance.now();
-          var dtScale = lastMotionT ? Math.min(now - lastMotionT, 60) / 16.7 : 1;
+          var dtMs = lastMotionT ? Math.min(now - lastMotionT, 60) : 16.7;
+          var dtScale = dtMs / 16.7;
           lastMotionT = now;
-          if (mag > 15) {
-            shakeEnergy += (mag - 15) * dtScale;
-            if (shakeEnergy >= SHAKE_THRESHOLD) triggerZoom();
+          var gate = shakeFx.active ? 24 : 21;
+          if (mag > gate) {
+            shakeEnergy += (mag - gate) * (shakeFx.active ? 1 : 1.25) * dtScale;
+            if (shakeFx.active) {
+              if (shakeEnergy >= 170) triggerShake();
+            } else if (shakeEnergy >= SHAKE_THRESHOLD) {
+              triggerShake();
+            }
           }
         }
         function setMotion(on) {
