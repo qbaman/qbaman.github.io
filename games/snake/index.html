@@ -523,6 +523,7 @@
       }
     </style>
     <link rel="stylesheet" href="/theme.css" />
+    <script defer src="/leaderboard.js"></script>
     <script defer src="/ambient.js"></script>
   </head>
   <body>
@@ -836,6 +837,7 @@
               ? '<span class="new-best">new best.</span>'
               : "");
           showOverlay(won ? "you win" : "game over", sub, "play again");
+          if (window.QbamanLeaderboard) window.QbamanLeaderboard.offer("snake", score);
         }
 
         // ---- movement ----

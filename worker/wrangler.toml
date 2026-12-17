@@ -1,0 +1,8 @@
+name = "qbaman-scores"
+main = "src/index.js"
+compatibility_date = "2026-12-17"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "SCORES"
+id = "9838b943273f4d9f94ec357a52935140"

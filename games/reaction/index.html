@@ -270,6 +270,7 @@
       }
     </style>
     <link rel="stylesheet" href="/theme.css" />
+    <script defer src="/leaderboard.js"></script>
     <script defer src="/ambient.js"></script>
   </head>
   <body>
@@ -400,6 +401,7 @@
             (isBest ? '<span class="new-best">new best</span>' : '') +
             '<p class="sub">tap to retry</p>'
           );
+          if (window.QbamanLeaderboard) window.QbamanLeaderboard.offer('reaction', ms);
         }
 
         function showTooSoon() {

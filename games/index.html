@@ -168,13 +168,128 @@
       }
       .card.soon .desc { color: rgba(255,255,255,.35); }
 
+      .leaderboard {
+        margin-top: 28px;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: 20px;
+        background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.045), transparent 70%);
+        box-shadow: 0 0 18px rgba(255,255,255,.045), inset 0 0 14px rgba(255,255,255,.025);
+      }
+      .leaderboard-toggle {
+        width: 100%;
+        min-height: 58px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        font-size: 19px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .leaderboard-toggle:focus-visible, .leaderboard-filter:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+      .leaderboard-chevron {
+        width: 10px;
+        height: 10px;
+        border-right: 2px solid rgba(255,255,255,.72);
+        border-bottom: 2px solid rgba(255,255,255,.72);
+        transform: rotate(45deg) translateY(-2px);
+        transition: transform .25s ease;
+      }
+      .leaderboard.is-open .leaderboard-chevron {
+        transform: rotate(225deg) translate(-2px, -1px);
+      }
+      .leaderboard-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows .35s ease;
+      }
+      .leaderboard.is-open .leaderboard-content { grid-template-rows: 1fr; }
+      .leaderboard-content-inner { min-height: 0; overflow: hidden; }
+      .leaderboard-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0 20px 16px;
+      }
+      .leaderboard-filter {
+        min-height: 36px;
+        padding: 7px 14px;
+        border: 1px solid rgba(255,255,255,.24);
+        border-radius: 999px;
+        background: transparent;
+        color: rgba(255,255,255,.58);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .leaderboard-filter[aria-pressed="true"] {
+        border-color: rgba(255,255,255,.78);
+        background: rgba(255,255,255,.1);
+        color: #fff;
+        box-shadow: 0 0 12px rgba(255,255,255,.12);
+      }
+      .leaderboard-status {
+        min-height: 48px;
+        padding: 10px 20px 18px;
+        color: rgba(255,255,255,.48);
+        font-size: 14px;
+      }
+      .leaderboard-status:empty { display: none; }
+      .leaderboard-rows { padding: 0 20px 18px; }
+      .leaderboard-row {
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) minmax(72px, auto) 76px;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        border-top: 1px solid rgba(255,255,255,.09);
+        color: rgba(255,255,255,.42);
+        font-size: 14px;
+      }
+      .leaderboard-row.top-three { color: rgba(255,255,255,.82); }
+      .leaderboard-row.leaderboard-head {
+        min-height: 32px;
+        border-top: 0;
+        color: rgba(255,255,255,.4);
+        font-size: 11px;
+        letter-spacing: .06em;
+      }
+      .leaderboard-row.rank-one {
+        color: #fff;
+        text-shadow: 0 0 14px rgba(255,255,255,.22);
+      }
+      .leaderboard-rank { color: inherit; font-variant-numeric: tabular-nums; }
+      .leaderboard-name, .leaderboard-score, .leaderboard-game {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .leaderboard-score { text-align: right; font-variant-numeric: tabular-nums; }
+      .leaderboard-game { text-align: right; opacity: .7; }
+
       @media (min-width: 720px) {
         main { padding-left: 48px; padding-right: 48px; }
         .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
         .card { aspect-ratio: 1 / 1.04; }
       }
+      @media (max-width: 430px) {
+        .leaderboard-row {
+          grid-template-columns: 30px minmax(0, 1fr) minmax(65px, auto) 58px;
+          gap: 8px;
+          font-size: 12px;
+        }
+        .leaderboard-toggle { padding-inline: 16px; }
+        .leaderboard-controls, .leaderboard-rows { padding-inline: 16px; }
+      }
       @media (prefers-reduced-motion: reduce) {
-        .card, .motif svg, .card .arrow { transition: none; }
+        .card, .motif svg, .card .arrow, .leaderboard-chevron, .leaderboard-content { transition: none; }
         a.card:hover, a.card:focus-visible { transform: none; }
       }
     </style>
@@ -303,6 +418,24 @@
           <span class="desc">more games on the way.</span>
         </div>
       </nav>
+
+      <section class="leaderboard" id="leaderboard" aria-label="leaderboard">
+        <button class="leaderboard-toggle" id="leaderboardToggle" type="button" aria-expanded="false" aria-controls="leaderboardContent">
+          <span>leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
+        </button>
+        <div class="leaderboard-content" id="leaderboardContent">
+          <div class="leaderboard-content-inner">
+            <div class="leaderboard-controls" role="group" aria-label="filter scores">
+              <button class="leaderboard-filter" type="button" data-game="all" aria-pressed="true">all</button>
+              <button class="leaderboard-filter" type="button" data-game="reaction" aria-pressed="false">reaction</button>
+              <button class="leaderboard-filter" type="button" data-game="snake" aria-pressed="false">snake</button>
+              <button class="leaderboard-filter" type="button" data-game="aim" aria-pressed="false">aim</button>
+            </div>
+            <div class="leaderboard-status" id="leaderboardStatus" role="status" aria-live="polite">expand to load scores.</div>
+            <div class="leaderboard-rows" id="leaderboardRows" role="list" aria-label="top scores"></div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script>
@@ -343,5 +476,6 @@
 
       })();
     </script>
+    <script defer src="/leaderboard.js"></script>
   </body>
 </html>
