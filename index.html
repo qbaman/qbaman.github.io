@@ -354,7 +354,7 @@
       <section class="panel" role="dialog" aria-modal="true" aria-label="Menu" id="panel">
         <div class="panel-head">
           <button class="icon-btn" id="backBtn" type="button" aria-label="Back to menu" hidden>←</button>
-          <p class="panel-kicker" id="panelKicker">MENU</p>
+          <p class="panel-kicker" id="panelKicker" hidden>projects</p>
         </div>
         <div class="panel-body" id="panelBody">
           <div class="view active" data-view="menu">
@@ -1174,7 +1174,7 @@
               });
             }
           });
-          kicker.textContent = name === 'location-lab' ? 'PROJECTS' : 'MENU';
+          kicker.hidden = name !== 'location-lab';
           panel.setAttribute('aria-label', titles[name] || 'menu');
           backBtn.hidden = name === 'menu';
           backBtn.setAttribute('aria-label',
@@ -1205,7 +1205,7 @@
             requestAnimationFrame(function () { overlay.classList.add('open'); });
           });
           menuBtn.setAttribute('aria-expanded', 'true');
-          menuBtn.setAttribute('aria-label', 'menu');
+          menuBtn.setAttribute('aria-label', 'close menu');
           var first = view && view !== 'menu'
             ? backBtn : panel.querySelector('.menu-link');
           if (first) first.focus({ preventScroll: true });

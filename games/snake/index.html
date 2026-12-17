@@ -245,6 +245,16 @@
       }
 
       /* ---------- site menu (consistent across all pages) ---------- */
+      .menu-btn[aria-expanded="true"] .line {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 18px;
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+      .menu-btn[aria-expanded="true"] .line-bottom {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
       .menu-btn {
         position: fixed;
         top: max(env(safe-area-inset-top, 0px), 16px);
@@ -354,40 +364,8 @@
         opacity: 1;
         transform: none;
       }
-      .site-menu-head {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 14px;
-        flex: none;
-        padding:
-          calc(max(env(safe-area-inset-top, 0px), 16px) + 56px)
-          40px 0 34px;
-      }
-      .site-menu-close {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        flex: none;
-        font: inherit;
-        font-size: 17px;
-        line-height: 1;
-        color: rgba(255, 255, 255, 0.75);
-        background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        cursor: pointer;
-        transition: background 0.3s ease, color 0.3s ease,
-          border-color 0.3s ease;
-      }
-      .site-menu-close:hover,
-      .site-menu-close:focus-visible {
-        background: rgba(255, 255, 255, 0.06);
-        color: #fff;
-        border-color: rgba(255, 255, 255, 0.22);
-      }
       .site-menu-body {
+        margin-top: calc(max(env(safe-area-inset-top, 0px), 16px) + 56px);
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
@@ -497,10 +475,6 @@
         .site-menu-panel {
           width: 100vw;
         }
-        .site-menu-head {
-          padding-right: 26px;
-          padding-left: 26px;
-        }
         .site-menu-body {
           padding: 8px 26px 28px;
         }
@@ -530,7 +504,6 @@
         .site-menu,
         .site-menu-backdrop,
         .site-menu-panel,
-        .site-menu-close,
         .site-menu-link .label,
         .site-menu-link .arr {
           transition: none;
@@ -598,16 +571,6 @@
         aria-modal="true"
         aria-label="Menu"
       >
-        <div class="site-menu-head">
-          <button
-            class="site-menu-close"
-            id="menuClose"
-            type="button"
-            aria-label="Close menu"
-          >
-            &times;
-          </button>
-        </div>
         <nav class="site-menu-body" aria-label="Site">
           <ul class="site-menu-list">
             <li class="site-menu-item">
@@ -667,7 +630,6 @@
         var bestEl = document.getElementById("best");
         var menuBtn = document.getElementById("menuBtn");
         var siteMenu = document.getElementById("siteMenu");
-        var menuClose = document.getElementById("menuClose");
 
         var isTouch =
           window.matchMedia &&
@@ -821,6 +783,7 @@
           siteMenu.classList.add("open");
           siteMenu.setAttribute("aria-hidden", "false");
           menuBtn.setAttribute("aria-expanded", "true");
+          menuBtn.setAttribute("aria-label", "close menu");
           var first = siteMenu.querySelector(".site-menu-link");
           if (first) first.focus({ preventScroll: true });
         }
@@ -837,6 +800,7 @@
           }
           siteMenu.setAttribute("aria-hidden", "true");
           menuBtn.setAttribute("aria-expanded", "false");
+          menuBtn.setAttribute("aria-label", "menu");
           if (wasPlayingBeforeMenu && state === "paused") resume();
           wasPlayingBeforeMenu = false;
         }
@@ -1067,7 +1031,7 @@
               e.preventDefault();
               closeMenu();
             } else if (e.key === "Tab") {
-              var focusables = [menuBtn, menuClose].concat(
+              var focusables = [menuBtn].concat(
                 Array.prototype.slice.call(
                   siteMenu.querySelectorAll(".site-menu-link")
                 )
@@ -1204,10 +1168,6 @@
           } else {
             openMenu();
           }
-        });
-
-        menuClose.addEventListener("click", function () {
-          closeMenu();
         });
 
         // tapping outside the links (backdrop or empty panel) closes

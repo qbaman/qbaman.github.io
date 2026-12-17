@@ -163,50 +163,8 @@
       }
       .menu-overlay.open .menu-backdrop { opacity: 1; }
       .menu-overlay.open .menu-panel { opacity: 1; transform: none; }
-      .menu-panel-head {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 14px;
-        min-height: 76px;
-        padding:
-          max(env(safe-area-inset-top, 0px), 16px)
-          calc(max(env(safe-area-inset-right, 0px), 16px) + 52px)
-          0
-          24px;
-      }
-      .menu-kicker {
-        margin: 0;
-        font-size: 11px;
-        letter-spacing: .22em;
-        text-transform: uppercase;
-        color: rgba(255,255,255,.48);
-      }
-      .menu-close {
-        flex: none;
-        width: 44px;
-        height: 44px;
-        display: grid;
-        place-items: center;
-        border: 1px solid rgba(255,255,255,.18);
-        border-radius: 50%;
-        background: transparent;
-        color: rgba(255,255,255,.78);
-        font: inherit;
-        font-size: 22px;
-        line-height: 1;
-        cursor: pointer;
-        transition: background .25s ease, border-color .25s ease, color .25s ease, transform .25s ease;
-      }
-      .menu-close:hover, .menu-close:focus-visible {
-        background: rgba(255,255,255,.07);
-        border-color: rgba(255,255,255,.42);
-        color: #fff;
-        outline: none;
-      }
-      .menu-close:active { transform: scale(.94); }
       .menu-panel-body {
+        margin-top: calc(76px + env(safe-area-inset-top, 0px));
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
@@ -246,9 +204,6 @@
         color: #fff;
       }
       .menu-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
-      .menu-link[aria-current="page"] .label {
-        text-shadow: 0 0 24px rgba(255,255,255,.55), 0 0 4px rgba(255,255,255,.8);
-      }
       .menu-soon { color: rgba(255,255,255,.42); cursor: default; }
       .soon-tag {
         flex: none;
@@ -403,7 +358,7 @@
       @media (prefers-reduced-motion: reduce) {
         h1 { animation: none; }
         .card, .motif svg, .card .arrow, #glow, .menu-btn, .menu-btn .bars span, .menu-backdrop,
-        .menu-panel, .menu-close, .menu-item, .menu-link .label, .menu-link .arr { transition: none; }
+        .menu-panel, .menu-item, .menu-link .label, .menu-link .arr { transition: none; }
         a.card:hover, a.card:focus-visible { transform: none; }
         .menu-link:hover .label, .menu-link:focus-visible .label,
         .menu-link:hover .arr, .menu-link:focus-visible .arr { transform: none; }
@@ -418,10 +373,6 @@
     <div class="menu-overlay" id="menuOverlay" hidden>
       <div class="menu-backdrop" id="menuBackdrop" aria-hidden="true"></div>
       <section class="menu-panel" id="menuPanel" role="dialog" aria-modal="true" aria-label="Menu">
-        <div class="menu-panel-head">
-          <p class="menu-kicker">MENU</p>
-          <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">&#215;</button>
-        </div>
         <div class="menu-panel-body">
           <nav aria-label="Site">
             <ul class="menu-list">
@@ -440,12 +391,6 @@
               <li class="menu-item">
                 <a class="menu-link" href="/#projects">
                   <span class="label">projects</span>
-                  <span class="arr" aria-hidden="true">&#8599;</span>
-                </a>
-              </li>
-              <li class="menu-item">
-                <a class="menu-link" href="/games/" aria-current="page">
-                  <span class="label">minigames</span>
                   <span class="arr" aria-hidden="true">&#8599;</span>
                 </a>
               </li>
@@ -607,13 +552,13 @@
         var menuOverlay = document.getElementById('menuOverlay');
         var menuBackdrop = document.getElementById('menuBackdrop');
         var menuPanel = document.getElementById('menuPanel');
-        var menuClose = document.getElementById('menuClose');
         var menuOpen = false;
         var menuCloseTimer = null;
 
         function setMenu(open, returnFocus) {
           menuOpen = open;
           menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          menuBtn.setAttribute('aria-label', open ? 'close menu' : 'menu');
           document.body.classList.toggle('menu-open', open);
           if (menuCloseTimer) {
             clearTimeout(menuCloseTimer);
@@ -626,7 +571,7 @@
                 menuOverlay.classList.add('open');
               });
             });
-            menuClose.focus();
+            menuPanel.querySelector('a').focus({ preventScroll: true });
           } else {
             menuOverlay.classList.remove('open');
             menuCloseTimer = setTimeout(function () {
@@ -639,9 +584,6 @@
 
         menuBtn.addEventListener('click', function () {
           setMenu(!menuOpen, false);
-        });
-        menuClose.addEventListener('click', function () {
-          setMenu(false, true);
         });
         menuBackdrop.addEventListener('click', function () {
           setMenu(false, true);
@@ -656,7 +598,7 @@
             e.preventDefault();
             setMenu(false, true);
           } else if (e.key === 'Tab') {
-            var focusables = [menuBtn, menuClose].concat(
+            var focusables = [menuBtn].concat(
               Array.prototype.slice.call(menuPanel.querySelectorAll('a[href]'))
             );
             var first = focusables[0];

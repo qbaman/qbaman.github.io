@@ -95,6 +95,16 @@
         gap: clamp(14px, 4vw, 26px);
       }
 
+      .menu-btn[aria-expanded="true"] .menu-line {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 18px;
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+      .menu-btn[aria-expanded="true"] .menu-line-bottom {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
       .menu-btn {
         position: relative;
         z-index: 60;
@@ -145,7 +155,6 @@
         outline-offset: 4px;
       }
 
-      .menu-close:focus-visible,
       .menu-panel a:focus-visible {
         outline: 2px solid #fff;
         outline-offset: 4px;
@@ -533,26 +542,6 @@
         transform: translateX(0);
       }
 
-      .menu-close {
-        min-width: 44px;
-        min-height: 44px;
-        margin: 0 -8px 14px 0;
-        padding: 4px 8px;
-        border: 0;
-        background: transparent;
-        color: #fff;
-        font: inherit;
-        font-size: 34px;
-        line-height: 1;
-        text-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-
-      .menu-close:active {
-        opacity: 0.6;
-      }
-
       .menu-panel a,
       .menu-disabled {
         display: inline-flex;
@@ -671,7 +660,6 @@
 
     <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
       <nav class="menu-panel" aria-label="menu">
-        <button class="menu-close" id="menuClose" type="button" aria-label="close menu">×</button>
         <a href="/">home</a>
         <a href="/#socials">socials</a>
         <a href="/#projects">projects</a>
@@ -704,7 +692,6 @@
         var announcer = document.getElementById("announcer");
         var menuBtn = document.getElementById("menuBtn");
         var menuOverlay = document.getElementById("menuOverlay");
-        var menuClose = document.getElementById("menuClose");
 
         var state = "idle"; // idle | playing | ended
         var hits = 0;
@@ -991,6 +978,7 @@
           menuOverlay.classList.add("open");
           menuOverlay.setAttribute("aria-hidden", "false");
           menuBtn.setAttribute("aria-expanded", "true");
+          menuBtn.setAttribute("aria-label", "close menu");
           if (state === "playing" && pausedRemaining === null) {
             pausedRemaining = Math.max(0, endAt - lastFrameAt);
             pausedTargetAge = Math.max(0, lastFrameAt - target.bornAt);
@@ -999,7 +987,7 @@
               rafId = null;
             }
           }
-          menuClose.focus({ preventScroll: true });
+          menuOverlay.querySelector("a").focus({ preventScroll: true });
         }
 
         function closeMenu(restoreFocus) {
@@ -1008,6 +996,7 @@
           menuOverlay.classList.remove("open");
           menuOverlay.setAttribute("aria-hidden", "true");
           menuBtn.setAttribute("aria-expanded", "false");
+          menuBtn.setAttribute("aria-label", "menu");
           if (pausedRemaining !== null && state === "playing") {
             resumePending = true; // frame() re-anchors the clock
             if (rafId === null && !document.hidden) {
@@ -1020,9 +1009,6 @@
         menuBtn.addEventListener("click", function () {
           if (menuOpen) closeMenu(true);
           else openMenu();
-        });
-        menuClose.addEventListener("click", function () {
-          closeMenu(true);
         });
         // Tapping outside the panel closes; the overlay sits above the
         // arena, so menu taps never reach the game as shots.
