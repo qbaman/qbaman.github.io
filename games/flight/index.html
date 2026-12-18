@@ -20,7 +20,7 @@
     <title>night flight</title>
     <meta name="description" content="flap through glowing rings above the rooftops." />
     <link rel="stylesheet" href="/games/dino/dino.css" />
-    <script defer src="flight.js?v=2"></script>
+    <script defer src="flight.js?v=3"></script>
     <style>
       * { box-sizing: border-box; }
       html { scrollbar-color: rgba(255,255,255,.35) #000; }
@@ -43,6 +43,8 @@
     <link rel="stylesheet" href="/site-menu.css" />
     <script defer src="/site-menu.js"></script>
     <script defer src="/ambient.js"></script>
+    <link rel="stylesheet" href="/leaderboard.css?v=2" />
+    <script defer src="/leaderboard.js?v=3"></script>
   </head>
   <body>
     <div id="glow" aria-hidden="true"></div>
@@ -105,5 +107,16 @@
       </div>
       <footer><span>tap, space or ↑ to flap</span><button id="pause" disabled>pause</button></footer>
     </main>
+    <section class="leaderboard game-leaderboard" data-leaderboard-game="flight" aria-label="night flight leaderboard">
+      <button class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="flightLeaderboardContent">
+        <span>leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="leaderboard-content" id="flightLeaderboardContent">
+        <div class="leaderboard-content-inner">
+          <div class="leaderboard-status" role="status" aria-live="polite">expand to load scores.</div>
+          <div class="leaderboard-rows" role="list" aria-label="top night flight scores"></div>
+        </div>
+      </div>
+    </section>
   </body>
 </html>

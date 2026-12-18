@@ -95,6 +95,7 @@
     canvas.height = Math.round(HEIGHT * scale);
     draw();
   }
+  let runNumber = 0;
   function finish() {
     state = 'over';
     if (score > best) {
@@ -106,11 +107,15 @@
     play.textContent = 'fly again';
     pause.disabled = true;
     overlay.hidden = false;
+    const finishedRun = runNumber;
+    window.QbamanLeaderboard?.offer('flight', score, () => state === 'over' && finishedRun === runNumber);
   }
   function tick(now) {
     const dt = Math.min((now-lastTime)/1000,.032);
     lastTime = now;
-    distance += Math.min(200,137+score*2.7)*dt;
+    // Gain speed quickly in the opening rings, then approach 247 units per second.
+    const speed = 137 + 110 * score / (score + 7);
+    distance += speed * dt;
     velocity += 455*dt;
     y += velocity*dt;
     let missed = y < birdRadius || y > HEIGHT-birdRadius;
@@ -135,6 +140,7 @@
   function start() {
     if (state === 'running' || menu.getAttribute('aria-expanded') === 'true') return;
     if (state !== 'paused') {
+      runNumber++;
       score = distance = 0;
       scoreLabel.textContent = 0;
       y = 145;

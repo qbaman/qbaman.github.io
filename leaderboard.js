@@ -7,6 +7,7 @@
     reaction: { min: 80, max: 2000, lowerIsBetter: true },
     snake: { min: 1, max: 500, lowerIsBetter: false },
     aim: { min: 1, max: 200, lowerIsBetter: false },
+    flight: { min: 1, max: 100000, lowerIsBetter: false },
     dino: { min: 1, max: 100000, lowerIsBetter: false }
   };
 
@@ -30,7 +31,7 @@
     return rule.lowerIsBetter ? score <= cutoff : score >= cutoff;
   }
 
-  function offer(game, score) {
+  function offer(game, score, stillEligible) {
     if (!isValidScore(game, score)) return;
     fetch(API + "?game=" + encodeURIComponent(game), { cache: "no-store" })
       .then(function (response) {
@@ -38,7 +39,7 @@
         return response.json();
       })
       .then(function (entries) {
-        if (qualifies(game, score, entries)) showPrompt(game, score);
+        if ((!stillEligible || stillEligible()) && qualifies(game, score, entries)) showPrompt(game, score);
       })
       .catch(function () {});
   }
@@ -172,6 +173,7 @@
           try {
             window.localStorage.setItem(NAME_KEY, name);
           } catch (e) {}
+          document.dispatchEvent(new CustomEvent("leaderboard-saved", { detail: game }));
           status.textContent = "saved to the leaderboard.";
           window.setTimeout(closePrompt, 900);
         })
@@ -193,6 +195,7 @@
 
   function formatScore(game, score) {
     if (game === "reaction") return score + "ms";
+    if (game === "flight") return score + (score === 1 ? " ring" : " rings");
     if (game === "aim") return score + (score === 1 ? " hit" : " hits");
     if (game === "dino") return score + " m";
     return String(score);
@@ -207,6 +210,13 @@
     var currentGame = fixedGame || "all";
     var requestNumber = 0;
     var hasOpened = false;
+
+    document.addEventListener("leaderboard-saved", function (event) {
+      if (event.detail === currentGame || currentGame === "all") {
+        if (toggle.getAttribute("aria-expanded") === "true") loadScores();
+        else hasOpened = false;
+      }
+    });
 
     function loadScores() {
       var number = ++requestNumber;
@@ -245,7 +255,7 @@
             addCell(row, "leaderboard-rank", String(index + 1));
             addCell(row, "leaderboard-name", entry.name);
             addCell(row, "leaderboard-score", formatScore(entry.game, Number(entry.score)));
-            addCell(row, "leaderboard-game", entry.game);
+            addCell(row, "leaderboard-game", entry.game === "flight" ? "night flight" : entry.game);
             rows.appendChild(row);
           });
         })

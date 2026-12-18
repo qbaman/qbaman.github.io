@@ -1,5 +1,5 @@
 var ALLOWED_ORIGIN = "https://qbaman.xyz";
-var GAMES = ["reaction", "snake", "aim", "dino"];
+var GAMES = ["reaction", "snake", "aim", "dino", "flight"];
 var LIMIT_PER_HOUR = 10;
 var MAX_ENTRIES = 50;
 var NAME_PATTERN = /^[A-Za-z0-9_ ]{1,16}$/;
