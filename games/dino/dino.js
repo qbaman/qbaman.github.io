@@ -20,6 +20,21 @@
   let travel = 0;
   let altitude = 0;
   let velocity = 0;
+  let jumpAge = 0;
+  let canBoost = false;
+  // Distances are in metres. Physics and obstacle spacing use track units.
+  const unitsPerMetre = 12;
+  const stages = [
+    { metres: 0,   speed: 240, gap: 368 },
+    { metres: 60,  speed: 280, gap: 348 },
+    { metres: 140, speed: 325, gap: 334 },
+    { metres: 240, speed: 365, gap: 324 },
+    { metres: 400, speed: 395, gap: 318 }
+  ];
+  function stageAt(position) {
+    const metres = position / unitsPerMetre;
+    return stages.findLast(stage => metres >= stage.metres);
+  }
   let nextRock = 0;
   let rocks = [];
   let lastTime = 0;
@@ -119,7 +134,7 @@
   }
   function finish() {
     state='over';
-    const score=Math.floor(travel/12);
+    const score=Math.floor(travel/unitsPerMetre);
     if(score>best) {
       best=score;
       record.textContent=best+' m';
@@ -134,17 +149,25 @@
   function step(now) {
     const dt=Math.min((now-lastTime)/1000,.032);
     lastTime=now;
-    const speed=Math.min(362,195+travel*.008);
+    const speed = stageAt(travel).speed;
     travel+=speed*dt;
     velocity-=790*dt;
     altitude=Math.max(0,altitude+velocity*dt);
-    if (!altitude) velocity=0;
+    if (altitude > 0) jumpAge += dt;
+    else {
+      velocity = 0;
+      canBoost = false;
+    }
     while(nextRock<travel+width+50) {
-      rocks.push({x:nextRock,w:18+Math.random()*12,h:20+Math.random()*10});
-      nextRock+=speed*(1.25+Math.random()*.5)+55;
+      // Use the distance at encounter, including for offscreen obstacles.
+      const stage = stageAt(nextRock - runnerX);
+      const tall = stage.metres >= 140 && Math.random() < .25;
+      rocks.push({ x: nextRock, w: 18 + Math.random()*12, h: tall ? 64 : 20 + Math.random()*10 });
+      // A boosted jump needs a longer landing zone before the next takeoff.
+      nextRock += stage.gap + Math.random()*50 + (tall ? stage.speed*.45 : 0);
     }
     rocks=rocks.filter(rock=>rock.x+rock.w>travel);
-    distance.textContent=Math.floor(travel/12)+' m';
+    distance.textContent=Math.floor(travel/unitsPerMetre)+' m';
     draw();
     if(rocks.some(rock=>rock.x-travel+4<runnerX+19 && rock.x-travel+rock.w-4>runnerX-12 && altitude+4<rock.h)) {
       finish();
@@ -156,6 +179,7 @@
     if(state==='running' || menu.getAttribute('aria-expanded')==='true') return;
     if(state!=='paused') {
       travel=altitude=velocity=0;
+      canBoost = false;
       nextRock=runnerX+335;
       rocks=[];
       distance.textContent='0 m';
@@ -177,7 +201,15 @@
     pause.disabled=true;
   }
   function jump() {
-    if(state==='running' && altitude===0) velocity=307;
+    if (state !== 'running') return;
+    if (altitude === 0 && velocity === 0) {
+      velocity = 307;
+      jumpAge = 0;
+      canBoost = true;
+    } else if (canBoost && jumpAge <= .30) {
+      velocity = Math.max(velocity, 0) + 160;
+      canBoost = false;
+    }
   }
   play.addEventListener('click',startOrResume);
   pause.addEventListener('click',()=>{halt();play.focus();});
