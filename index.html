@@ -268,6 +268,11 @@
         transition:color .3s ease,transform .55s var(--ease);
       }
       .more-link:hover{color:var(--ink);transform:translateX(-6px);text-decoration:underline;text-underline-offset:5px}
+      .view-title .credit{
+        font:500 11px/1.2 Arial,sans-serif;letter-spacing:0;vertical-align:middle;
+        color:#99999f;white-space:nowrap;text-shadow:none;
+      }
+      .show-sec p+p{margin-top:5px}
       .show-lede{margin:14px 0 0;color:var(--ink);font-size:17.5px;font-weight:700;line-height:1.5}
       .show-meta{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:9px}
       .show-sub{margin:0;color:var(--muted);font-size:15px;font-weight:400}
@@ -301,6 +306,9 @@
         .panel-body{padding:8px 26px 28px}
         .socials{margin-top:26px}
         .cursor-glow{width:120px;height:120px}
+        .view h2:has(.credit){font-size:min(8.1vw,38px)}
+        .view-title .credit{font-size:10px}
+        .show-meta{flex-wrap:wrap;gap:7px 12px}
         .show-lede{font-size:16px;margin-top:11px}
         .show-apps{margin-top:12px;padding:8px 14px}
         .show-sec{margin-top:11px;padding-top:11px}
@@ -407,13 +415,23 @@
                   <span class="p-arrow" aria-hidden="true">→</span>
                 </button>
               </li>
+              <li class="project">
+                <button class="stagger" type="button" data-open="memories-rescue" aria-label="memories rescue — snapchat memories, back in order">
+                  <span class="p-body">
+                    <span class="p-title">memories rescue</span>
+                    <span class="p-desc">snapchat memories, back in order</span>
+                    <span class="p-tags"><span class="tag">web tool</span></span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true">→</span>
+                </button>
+              </li>
             </ol>
             <div class="more-wrap">
               <a class="more-link stagger" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">more on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
             </div>
           </div>
           <div class="view" data-view="location-lab">
-            <h2 class="view-title">location lab</h2>
+            <h2 class="view-title">location lab <small class="credit">by aman</small></h2>
             <div class="show-meta stagger">
               <p class="show-sub">ios location changer.</p>
               <span class="tag">windows download available · v0.4.0</span>
@@ -445,6 +463,32 @@
             <div class="more-wrap show-ctas stagger">
               <a class="github-cta" href="https://github.com/qbaman/location-lab/releases/latest" target="_blank" rel="noopener noreferrer">download for windows <span aria-hidden="true"><span class="diagonal"></span></span></a>
               <a class="github-cta github-cta-secondary" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
+            </div>
+          </div>
+          <div class="view" data-view="memories-rescue">
+            <h2 class="view-title">memories rescue <small class="credit">by aman</small></h2>
+            <div class="show-meta stagger">
+              <p class="show-sub">snapchat memories, back in order</p>
+              <span class="tag">v0.1 · runs in your browser</span>
+            </div>
+            <p class="show-lede stagger">snapchat wants you to pay for your own memories. get them back with the right dates, for free.</p>
+            <p class="show-apps stagger"><b>100% local</b> — your photos never leave your device. no uploads, no account, no tracking.</p>
+            <div class="show-sec stagger">
+              <h3>why use this</h3>
+              <p>snapchat splits your export across zip files. photos can show the download date, and captions arrive separately. this puts captions back on photos, restores dates, removes duplicates and sorts everything by year and month.</p>
+            </div>
+            <div class="show-sec stagger">
+              <h3>how it works</h3>
+              <p>in snapchat, go to settings → privacy controls → my data → export your memories → request only memories → all time.</p>
+              <p>download every zip part before the link expires. drop them in together, review the scan and download your cleaned library.</p>
+            </div>
+            <div class="show-sec stagger">
+              <h3>before you use it</h3>
+              <p>use your official export only. this tool never logs in to snapchat. videos currently come out without captions. keep your original export until you&rsquo;ve checked the results.</p>
+            </div>
+            <div class="show-ctas stagger">
+              <a class="github-cta" href="/memories-rescue/" target="_blank" rel="noopener noreferrer">open memories rescue <span aria-hidden="true"><span class="diagonal"></span></span></a>
+              <a class="github-cta github-cta-secondary" href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
             </div>
           </div>
           <div class="view" data-view="socials">
@@ -1117,11 +1161,11 @@
         var views = panel.querySelectorAll('.view');
         var titles = {
           menu: 'menu', projects: 'projects', socials: 'socials',
-          'location-lab': 'location lab', more: 'more'
+          'location-lab': 'location lab', 'memories-rescue': 'memories rescue', more: 'more'
         };
         var parents = {
           projects: 'menu', socials: 'menu', 'location-lab': 'projects',
-          more: 'menu'
+          'memories-rescue': 'projects', more: 'menu'
         };
         var current = 'menu', closeTimer = null;
         function showView(name, focusFirst) {
@@ -1135,7 +1179,7 @@
               });
             }
           });
-          kicker.hidden = name !== 'location-lab';
+          kicker.hidden = parents[name] !== 'projects';
           panel.setAttribute('aria-label', titles[name] || 'menu');
           backBtn.hidden = name === 'menu';
           backBtn.setAttribute('aria-label',
