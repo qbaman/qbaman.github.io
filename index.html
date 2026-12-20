@@ -444,7 +444,17 @@
                   <span class="p-arrow" aria-hidden="true">→</span>
                 </button>
               </li>
-            </ol>
+              <li class="project">
+              <button class="stagger" type="button" data-open="snatch" aria-label="snatch — link to mp4/mp3 downloader: what it is and how it works">
+                <span class="p-body">
+                  <span class="p-title">snatch</span>
+                  <span class="p-desc">link to mp4/mp3 downloader</span>
+                  <span class="p-tags"><span class="tag">windows app</span></span>
+                </span>
+                <span class="p-arrow" aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ol>
             <div class="more-wrap">
               <a class="more-link stagger" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">more on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
             </div>
@@ -522,7 +532,39 @@
               <a href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">view on github</a>
             </footer>
           </div>
-          <div class="view" data-view="socials">
+          <div class="view" data-view="snatch">
+          <h2 class="view-title">snatch <a class="credit" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">by aman</a> <span class="credit">and</span> <a class="credit" href="https://github.com/Bail3y24" target="_blank" rel="noopener noreferrer">bailey</a></h2>
+          <div class="show-meta stagger">
+            <p class="show-sub">link to mp4/mp3 downloader</p>
+            <a class="tag" href="https://github.com/qbaman/snatch/releases/latest" target="_blank" rel="noopener noreferrer">windows download available · v0.1.0</a>
+          </div>
+          <p class="show-lede stagger">paste a youtube, instagram, x or tiktok link and keep the clip as mp4 or mp3. runs on your own pc, free.</p>
+          <p class="show-apps stagger"><b>100% local</b> — downloads happen on your computer. no accounts, no tracking.</p>
+          <div class="show-sec stagger">
+            <h3>why i built it</h3>
+            <p>clips i want to keep kept sitting behind ads, fake download buttons and sites i don't trust. snatch is the clean version: paste a link, keep the clip.</p>
+          </div>
+          <div class="show-sec stagger">
+            <h3>how it works</h3>
+            <p>paste a link, choose mp4 for the video or mp3 for just the sound, and snatch saves it on your pc in best quality.</p>
+            <p>there's an optional iphone shortcut too — it sends the link to your pc, which does the downloading.</p>
+          </div>
+          <div class="show-sec stagger">
+            <h3>before you download</h3>
+            <p>it's for personal use, so only keep things you have the right to download. some sites need your login cookies before they'll hand over a clip, and the iphone shortcut only works while your pc is on and awake.</p>
+          </div>
+          <div class="more-wrap show-ctas stagger">
+            <a class="github-cta" href="https://github.com/qbaman/snatch/releases/latest" target="_blank" rel="noopener noreferrer">download for windows <span aria-hidden="true"><span class="diagonal"></span></span></a>
+            <a class="github-cta github-cta-secondary" href="https://github.com/qbaman/snatch" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
+          </div>
+          <footer class="project-footer stagger">
+            <a href="/">snatch</a> /
+            <a href="https://github.com/qbaman/snatch/releases/latest" target="_blank" rel="noopener noreferrer">v0.1.0</a> /
+            <a class="credit" href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">by aman</a> <span class="credit">and</span> <a class="credit" href="https://github.com/Bail3y24" target="_blank" rel="noopener noreferrer">bailey</a> /
+            <a href="https://github.com/qbaman/snatch" target="_blank" rel="noopener noreferrer">view on github</a>
+          </footer>
+        </div>
+        <div class="view" data-view="socials">
             <h2 class="view-title">socials</h2>
             <ul class="project-list">
               <li class="project">
@@ -1189,11 +1231,11 @@
         var views = panel.querySelectorAll('.view');
         var titles = {
           menu: 'menu', projects: 'projects', socials: 'socials',
-          'location-lab': 'location lab', 'memories-rescue': 'memories rescue', more: 'more'
+          'location-lab': 'location lab', 'memories-rescue': 'memories rescue', snatch: 'snatch', more: 'more'
         };
         var parents = {
           projects: 'menu', socials: 'menu', 'location-lab': 'projects',
-          'memories-rescue': 'projects', more: 'menu'
+          'memories-rescue': 'projects', snatch: 'projects', more: 'menu'
         };
         var current = 'menu', closeTimer = null;
         function showView(name, focusFirst) {
