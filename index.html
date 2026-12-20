@@ -207,6 +207,7 @@
         .view.active .stagger:nth-child(6){animation-delay:.54s}
         .view.active .stagger:nth-child(7){animation-delay:.62s}
         .view.active .stagger:nth-child(8){animation-delay:.7s}
+        .view.active .stagger:nth-child(9){animation-delay:.76s}
         @keyframes item-in{to{opacity:1;transform:none}}
         .view.active .view-title{opacity:0;transform:translateX(44px);animation:item-in .85s var(--ease) .04s forwards}
       }
@@ -269,7 +270,13 @@
         transition:color .3s ease,transform .55s var(--ease);
       }
       .more-link:hover{color:var(--ink);transform:translateX(-6px);text-decoration:underline;text-underline-offset:5px}
-      .view-title .credit{
+      .project-footer{
+        display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 6px;
+        color:var(--subtle);font:12px/1.4 Arial,sans-serif;margin-top:12px;
+      }
+      .project-footer a{display:inline-flex;align-items:center;min-height:30px}
+      .project-footer a:hover{text-decoration:underline;text-underline-offset:3px}
+      .view-title .credit,.project-footer .credit{
         font:500 11px/1.2 Arial,sans-serif;letter-spacing:0;vertical-align:middle;
         color:var(--credit);white-space:nowrap;text-shadow:none;
       }
@@ -312,7 +319,13 @@
         .socials{margin-top:26px}
         .cursor-glow{width:120px;height:120px}
         .view h2:has(.credit){font-size:min(8.1vw,38px,calc((100vw - 140px) / 7.9))}
-        .view-title .credit{font-size:10px}
+        .project-footer{
+        display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 6px;
+        color:var(--subtle);font:12px/1.4 Arial,sans-serif;margin-top:12px;
+      }
+      .project-footer a{display:inline-flex;align-items:center;min-height:30px}
+      .project-footer a:hover{text-decoration:underline;text-underline-offset:3px}
+      .view-title .credit,.project-footer .credit{font-size:10px}
         .show-meta{flex-wrap:wrap;gap:7px 12px}
         .show-lede{font-size:16px;margin-top:11px}
         .show-apps{margin-top:12px;padding:8px 14px}
@@ -475,6 +488,12 @@
               <a class="github-cta" href="https://github.com/qbaman/location-lab/releases/latest" target="_blank" rel="noopener noreferrer">download for windows <span aria-hidden="true"><span class="diagonal"></span></span></a>
               <a class="github-cta github-cta-secondary" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
             </div>
+            <footer class="project-footer stagger">
+              <a href="/">location lab</a> /
+              <a href="https://github.com/qbaman/location-lab/releases/latest" target="_blank" rel="noopener noreferrer">v0.4.0</a> /
+              <a class="credit" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">by aman</a> /
+              <a href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">view on github</a>
+            </footer>
           </div>
           <div class="view" data-view="memories-rescue">
             <h2 class="view-title">memories rescue <a class="credit" href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">by aman</a></h2>
@@ -501,6 +520,12 @@
               <a class="github-cta" href="/memories-rescue/" target="_blank" rel="noopener noreferrer">open memories rescue <span aria-hidden="true"><span class="diagonal"></span></span></a>
               <a class="github-cta github-cta-secondary" href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">view on github <span aria-hidden="true"><span class="diagonal"></span></span></a>
             </div>
+            <footer class="project-footer stagger">
+              <a href="/">memories rescue</a> /
+              <a href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">v0.1</a> /
+              <a class="credit" href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">by aman</a> /
+              <a href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">view on github</a>
+            </footer>
           </div>
           <div class="view" data-view="socials">
             <h2 class="view-title">socials</h2>
