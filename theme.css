@@ -121,3 +121,8 @@
 [data-theme="dark"] #themeBtn .moon, [data-theme="light"] #themeBtn .sun { display: none; }
 /* Keep the projects breadcrumb and back control clear of the toggle. */
 body:has(#overlay.open) #themeBtn { left: 68px; right: auto; }
+
+/* Keep the hero lettering from showing through narrow project panels. */
+@media (max-width: 700px) {
+  #overlay .backdrop { background: rgba(var(--bg-rgb),.98); }
+}
