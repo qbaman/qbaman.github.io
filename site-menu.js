@@ -23,6 +23,11 @@
   var menuOverlay = document.getElementById('menuOverlay');
   var menuBackdrop = document.getElementById('menuBackdrop');
   var menuPanel = document.getElementById('menuPanel');
+  var more = menuPanel.querySelector('.more-pages');
+  var summary = more.querySelector('summary');
+  more.addEventListener('toggle', function () {
+    if (more.open) more.scrollIntoView({ block: 'nearest' });
+  });
   var menuOpen = false;
   var menuCloseTimer = null;
 
@@ -36,6 +41,7 @@
       menuCloseTimer = null;
     }
     if (open) {
+      more.open = false;
       menuOverlay.hidden = false;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -61,17 +67,20 @@
   });
   // tapping the panel away from a link or button also closes it
   menuPanel.addEventListener('click', function (e) {
-    if (!e.target.closest('a, button, .menu-soon')) setMenu(false, true);
+    if (!e.target.closest('a, button, summary, .menu-soon')) setMenu(false, true);
   });
   document.addEventListener('keydown', function (e) {
     if (!menuOpen) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      setMenu(false, true);
+      if (more.open) {
+        more.open = false;
+        summary.focus();
+      } else setMenu(false, true);
     } else if (e.key === 'Tab') {
       var focusables = [menuBtn].concat(
-        Array.prototype.slice.call(menuPanel.querySelectorAll('a[href]'))
-      );
+        Array.prototype.slice.call(menuPanel.querySelectorAll('a[href],summary'))
+      ).filter(function (el) { return el.getClientRects().length; });
       var first = focusables[0];
       var last = focusables[focusables.length - 1];
       if (e.shiftKey && document.activeElement === first) {
