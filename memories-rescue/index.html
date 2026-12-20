@@ -156,6 +156,13 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  .quiet,#themeBtn{width:38px;height:38px;min-height:38px}
  .signature{gap:2px 4px}
 }
+/* The print inside the logo stays white in both modes. */
+.home svg{color:#111}
+@media(max-width:340px){
+ .brand{letter-spacing:-.7px;font-size:14px}
+ .brand svg{width:22px}
+ .quiet,#themeBtn{width:35px;height:35px;min-height:35px}
+}
 
 body.menu-open { overflow: hidden; }
 /* circular icon button, same as the homepage: white ring, two
@@ -329,7 +336,7 @@ body.menu-open { overflow: hidden; }
 :root{--fg:var(--ink);--surface:var(--paper);--fg-rgb:255,255,255;--bg-rgb:0,0,0}
 [data-theme="light"]{--fg-rgb:0,0,0;--bg-rgb:255,255,255}
 .menu-overlay{font:700 16px Arial,sans-serif;color:var(--ink)}
-.menu-backdrop{background:rgba(var(--bg-rgb),.96)}
+.menu-backdrop{background:var(--paper)}
 .menu-overlay nav{display:block}
 .menu-soon,.menu-link .arr{color:var(--muted)}
 .menu-link{color:inherit;text-decoration:none}
