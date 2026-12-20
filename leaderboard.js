@@ -52,17 +52,17 @@
       style = document.createElement("style");
       style.id = "qbamanLeaderboardStyles";
       style.textContent =
-        ".leaderboard-dialog{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.84);font:700 16px Arial,Helvetica,sans-serif;color:#fff;text-transform:lowercase}" +
+        ".leaderboard-dialog{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:rgba(var(--bg-rgb),.84);font:700 16px Arial,Helvetica,sans-serif;color:var(--fg);text-transform:lowercase}" +
         ".leaderboard-dialog *{box-sizing:border-box}" +
-        ".leaderboard-dialog-card{width:min(100%,360px);padding:26px;border:1px solid rgba(255,255,255,.35);border-radius:20px;background:#000;box-shadow:0 0 34px rgba(255,255,255,.14);text-align:center}" +
+        ".leaderboard-dialog-card{width:min(100%,360px);padding:26px;border:1px solid rgba(var(--fg-rgb),.35);border-radius:20px;background:var(--surface);box-shadow:0 0 34px rgba(var(--fg-rgb),.14);text-align:center}" +
         ".leaderboard-dialog h2{margin:0 0 8px;font-size:25px}" +
-        ".leaderboard-dialog p{margin:0 0 18px;color:rgba(255,255,255,.65);line-height:1.45}" +
-        ".leaderboard-dialog .leaderboard-dialog-hint{margin:10px 0 0;color:rgba(255,255,255,.45);font-size:12px}" +
-        ".leaderboard-dialog input{width:100%;min-height:48px;padding:10px 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:#080808;color:#fff;font:inherit;text-transform:lowercase;text-align:center}" +
-        ".leaderboard-dialog input:focus-visible,.leaderboard-dialog button:focus-visible{outline:2px solid #fff;outline-offset:3px}" +
+        ".leaderboard-dialog p{margin:0 0 18px;color:rgba(var(--fg-rgb),.65);line-height:1.45}" +
+        ".leaderboard-dialog .leaderboard-dialog-hint{margin:10px 0 0;color:rgba(var(--fg-rgb),.45);font-size:12px}" +
+        ".leaderboard-dialog input{width:100%;min-height:48px;padding:10px 14px;border:1px solid rgba(var(--fg-rgb),.45);border-radius:999px;background:#080808;color:var(--fg);font:inherit;text-transform:lowercase;text-align:center}" +
+        ".leaderboard-dialog input:focus-visible,.leaderboard-dialog button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}" +
         ".leaderboard-dialog-actions{display:flex;justify-content:center;gap:12px;margin-top:16px}" +
-        ".leaderboard-dialog button{min-height:44px;padding:10px 18px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:#000;color:#fff;font:inherit;text-transform:lowercase;cursor:pointer}" +
-        ".leaderboard-dialog button[type=submit]{background:#fff;color:#000}" +
+        ".leaderboard-dialog button{min-height:44px;padding:10px 18px;border:1px solid rgba(var(--fg-rgb),.45);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;text-transform:lowercase;cursor:pointer}" +
+        ".leaderboard-dialog button[type=submit]{background:var(--fg);color:var(--surface)}" +
         ".leaderboard-dialog button:disabled{opacity:.55;cursor:default}" +
         ".leaderboard-dialog-status{min-height:1.4em;margin-top:12px!important;font-size:14px}" +
         "@media(prefers-reduced-motion:no-preference){.leaderboard-dialog-card{animation:leaderboard-in .2s ease-out}@keyframes leaderboard-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}";

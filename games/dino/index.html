@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
+    <script src="/theme.js"></script>
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://qbaman.xyz/games/dino/" />
@@ -23,11 +24,11 @@
     <script defer src="dino.js?v=2"></script>
     <style>
       * { box-sizing: border-box; }
-      html { scrollbar-color: rgba(255,255,255,.35) #000; }
+      html { scrollbar-color: rgba(var(--fg-rgb),.35) var(--surface); }
       body {
         margin: 0;
-        background: #000;
-        color: #fff;
+        background: var(--surface);
+        color: var(--fg);
         font-family: Arial, Helvetica, sans-serif;
         font-weight: 700;
         text-transform: lowercase;

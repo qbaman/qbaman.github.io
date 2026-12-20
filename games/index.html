@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
+    <script src="/theme.js"></script>
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://qbaman.xyz/games/" />
@@ -20,11 +21,11 @@
     <title>games</title>
     <style>
       * { box-sizing: border-box; }
-      html { scrollbar-color: rgba(255,255,255,.35) #000; }
+      html { scrollbar-color: rgba(var(--fg-rgb),.35) var(--surface); }
       body {
         margin: 0;
-        background: #000;
-        color: #fff;
+        background: var(--surface);
+        color: var(--fg);
         font-family: Arial, Helvetica, sans-serif;
         font-weight: 700;
         text-transform: lowercase;
@@ -52,7 +53,7 @@
         font-size: clamp(56px, 14vw, 110px);
         line-height: .95;
         letter-spacing: -.03em;
-        text-shadow: 0 0 26px rgba(255,255,255,.38), 0 0 4px rgba(255,255,255,.65);
+        text-shadow: 0 0 26px rgba(var(--fg-rgb),.38), 0 0 4px rgba(var(--fg-rgb),.65);
       }
 
       .grid {
@@ -69,21 +70,21 @@
         flex-direction: column;
         aspect-ratio: 4 / 5;
         padding: clamp(16px, 4vw, 26px);
-        border: 1px solid rgba(255,255,255,.22);
+        border: 1px solid rgba(var(--fg-rgb),.22);
         border-radius: 22px;
-        background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 60%);
-        box-shadow: 0 0 18px rgba(255,255,255,.06), inset 0 0 14px rgba(255,255,255,.04);
+        background: radial-gradient(120% 90% at 50% 0%, rgba(var(--fg-rgb),.06) 0%, rgba(var(--fg-rgb),0) 60%);
+        box-shadow: 0 0 18px rgba(var(--fg-rgb),.06), inset 0 0 14px rgba(var(--fg-rgb),.04);
         transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
       }
       a.card:hover, a.card:focus-visible {
         transform: translateY(-5px);
-        border-color: rgba(255,255,255,.65);
-        box-shadow: 0 14px 34px rgba(0,0,0,.8), 0 0 30px rgba(255,255,255,.22), inset 0 0 18px rgba(255,255,255,.08);
+        border-color: rgba(var(--fg-rgb),.65);
+        box-shadow: 0 14px 34px rgba(var(--bg-rgb),.8), 0 0 30px rgba(var(--fg-rgb),.22), inset 0 0 18px rgba(var(--fg-rgb),.08);
         outline: none;
       }
       a.card:active {
         transform: translateY(-2px) scale(.99);
-        background-color: rgba(255,255,255,.05);
+        background-color: rgba(var(--fg-rgb),.05);
       }
 
       .motif {
@@ -100,7 +101,7 @@
         height: auto;
         max-height: 100%;
         overflow: visible;
-        filter: drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 3px rgba(255,255,255,.8));
+        filter: drop-shadow(0 0 10px rgba(var(--fg-rgb),.55)) drop-shadow(0 0 3px rgba(var(--fg-rgb),.8));
         transition: transform .3s ease;
       }
       a.card:hover .motif svg, a.card:focus-visible .motif svg { transform: scale(1.06); }
@@ -110,14 +111,14 @@
         font-size: clamp(22px, 6vw, 34px);
         line-height: 1.05;
         letter-spacing: -.02em;
-        text-shadow: 0 0 16px rgba(255,255,255,.32), 0 0 3px rgba(255,255,255,.55);
+        text-shadow: 0 0 16px rgba(var(--fg-rgb),.32), 0 0 3px rgba(var(--fg-rgb),.55);
       }
       .card .desc {
         display: block;
         margin-top: 6px;
         font-size: clamp(13px, 3.6vw, 16px);
         line-height: 1.35;
-        color: rgba(255,255,255,.55);
+        color: rgba(var(--fg-rgb),.55);
         letter-spacing: .01em;
       }
       .card .best {
@@ -126,11 +127,11 @@
         margin-top: 12px;
         font-size: 12.5px;
         letter-spacing: .06em;
-        color: rgba(255,255,255,.85);
-        border: 1px solid rgba(255,255,255,.35);
+        color: rgba(var(--fg-rgb),.85);
+        border: 1px solid rgba(var(--fg-rgb),.35);
         border-radius: 999px;
         padding: 5px 12px;
-        box-shadow: 0 0 12px rgba(255,255,255,.14), inset 0 0 8px rgba(255,255,255,.06);
+        box-shadow: 0 0 12px rgba(var(--fg-rgb),.14), inset 0 0 8px rgba(var(--fg-rgb),.06);
         white-space: nowrap;
       }
       .card .best:empty { display: none; }
@@ -139,19 +140,19 @@
         top: clamp(14px, 3.5vw, 22px);
         right: clamp(16px, 4vw, 24px);
         font-size: clamp(18px, 5vw, 26px);
-        color: rgba(255,255,255,.7);
-        text-shadow: 0 0 14px rgba(255,255,255,.45);
+        color: rgba(var(--fg-rgb),.7);
+        text-shadow: 0 0 14px rgba(var(--fg-rgb),.45);
         transition: transform .25s ease, color .25s ease;
       }
       a.card:hover .arrow, a.card:focus-visible .arrow {
         transform: translate(4px, -4px);
-        color: #fff;
+        color: var(--fg);
       }
 
       /* empty slots for games that don't exist yet */
       .card.soon {
         border-style: dashed;
-        border-color: rgba(255,255,255,.18);
+        border-color: rgba(var(--fg-rgb),.18);
         background: none;
         box-shadow: none;
       }
@@ -163,10 +164,10 @@
         text-transform: uppercase;
         letter-spacing: .14em;
         font-size: clamp(18px, 5vw, 26px);
-        color: rgba(255,255,255,.45);
+        color: rgba(var(--fg-rgb),.45);
         text-shadow: none;
       }
-      .card.soon .desc { color: rgba(255,255,255,.35); }
+      .card.soon .desc { color: rgba(var(--fg-rgb),.35); }
 
       @media (min-width: 720px) {
         main { padding-left: 48px; padding-right: 48px; }
@@ -185,6 +186,12 @@
     <script defer src="/ambient.js"></script>
   </head>
   <body>
+    <button type="button" id="themeBtn" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        <path class="moon" d="M21 13a9 9 0 0 1-10-10 9.2 9.2 0 1 0 10 10Z"/>
+      </svg>
+    </button>
     <div id="glow" aria-hidden="true"></div>
 
     <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuOverlay" aria-label="menu"><span class="bars" aria-hidden="true"><span></span><span></span></span></button>
@@ -244,10 +251,10 @@
         <a class="card" href="/games/snake/">
           <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
           <span class="motif" aria-hidden="true">
-            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 74 H62 V50 H34 V26 H78" stroke-width="9"/>
-              <circle cx="78" cy="26" r="7" fill="#fff" stroke="none"/>
-              <circle cx="102" cy="26" r="5" fill="#fff" stroke="none" opacity=".85"/>
+              <circle cx="78" cy="26" r="7" fill="currentColor" stroke="none"/>
+              <circle cx="102" cy="26" r="5" fill="currentColor" stroke="none" opacity=".85"/>
             </svg>
           </span>
           <span class="name">snake</span>
@@ -258,7 +265,7 @@
         <a class="card" href="/games/reaction/">
           <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
           <span class="motif" aria-hidden="true">
-            <svg viewBox="0 0 120 90" fill="#fff">
+            <svg viewBox="0 0 120 90" fill="currentColor">
               <path d="M70 4 L34 52 H56 L46 86 L88 36 H64 Z"/>
             </svg>
           </span>
@@ -270,10 +277,10 @@
         <a class="card" href="/games/aim/">
           <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
           <span class="motif" aria-hidden="true">
-            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round">
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-linecap="round">
               <circle cx="60" cy="45" r="34" stroke-width="5"/>
               <circle cx="60" cy="45" r="21" stroke-width="5" opacity=".75"/>
-              <circle cx="60" cy="45" r="6" fill="#fff" stroke="none"/>
+              <circle cx="60" cy="45" r="6" fill="currentColor" stroke="none"/>
               <path d="M60 2 V16 M60 74 V88 M17 45 H31 M89 45 H103" stroke-width="5"/>
             </svg>
           </span>
@@ -285,7 +292,7 @@
         <a class="card" href="/games/dino/">
           <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
           <span class="motif" aria-hidden="true">
-            <svg viewBox="0 0 80 80"><path fill="currentColor" d="M5 45q13 1 20-12 8-12 22-4l3-12 9 7 10-10-3 15 11-2-7 10 5 4q-3 7-14 7l-5 12-7-1 2-11-16 2-6 11-7-2 4-13Q14 52 5 45Z"/><circle cx="61" cy="34" r="2" fill="#111"/></svg>
+            <svg viewBox="0 0 80 80"><path fill="currentColor" d="M5 45q13 1 20-12 8-12 22-4l3-12 9 7 10-10-3 15 11-2-7 10 5 4q-3 7-14 7l-5 12-7-1 2-11-16 2-6 11-7-2 4-13Q14 52 5 45Z"/><circle cx="61" cy="34" r="2" fill="var(--surface)"/></svg>
           </span>
           <span class="name">dino run</span>
           <span class="desc">leap over crystal outcrops.</span>
@@ -304,10 +311,10 @@
 
         <div class="card soon" aria-hidden="true">
           <span class="motif">
-            <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-linecap="round">
-              <circle cx="34" cy="45" r="5" fill="#fff" stroke="none"/>
-              <circle cx="60" cy="45" r="5" fill="#fff" stroke="none"/>
-              <circle cx="86" cy="45" r="5" fill="#fff" stroke="none"/>
+            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-linecap="round">
+              <circle cx="34" cy="45" r="5" fill="currentColor" stroke="none"/>
+              <circle cx="60" cy="45" r="5" fill="currentColor" stroke="none"/>
+              <circle cx="86" cy="45" r="5" fill="currentColor" stroke="none"/>
             </svg>
           </span>
           <span class="name">soon</span>

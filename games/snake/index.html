@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
+    <script src="/theme.js"></script>
     <meta name="description" content="snake — a game on qbaman.xyz" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <meta property="og:type" content="website" />
@@ -31,7 +32,7 @@
       html,
       body {
         height: 100%;
-        background: #000;
+        background: var(--surface);
         overscroll-behavior: none;
       }
 
@@ -41,7 +42,7 @@
         overflow: hidden;
         font-family: Arial, Helvetica, sans-serif;
         font-weight: 700;
-        color: #fff;
+        color: var(--fg);
         text-transform: lowercase;
         user-select: none;
         -webkit-user-select: none;
@@ -79,11 +80,11 @@
         gap: 8px;
         min-height: 44px;
         padding: 10px 4px 10px 0;
-        color: #fff;
+        color: var(--fg);
         font-size: 17px;
         letter-spacing: 0.02em;
         text-decoration: none;
-        text-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+        text-shadow: 0 0 14px rgba(var(--fg-rgb),0.45);
         opacity: 0.85;
         transition: opacity 0.15s ease;
       }
@@ -114,7 +115,7 @@
         font-size: 24px;
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
-        text-shadow: 0 0 16px rgba(255, 255, 255, 0.55);
+        text-shadow: 0 0 16px rgba(var(--fg-rgb),0.55);
       }
 
       /* ---------- board ---------- */
@@ -122,13 +123,13 @@
         position: relative;
         width: min(94vw, calc(100dvh - 176px), 560px);
         aspect-ratio: 1 / 1;
-        background: #000;
-        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: var(--surface);
+        border: 1px solid rgba(var(--fg-rgb),0.22);
         border-radius: 14px;
         box-shadow:
-          0 0 0 1px rgba(255, 255, 255, 0.04),
-          0 0 34px rgba(255, 255, 255, 0.1),
-          inset 0 0 44px rgba(255, 255, 255, 0.03);
+          0 0 0 1px rgba(var(--fg-rgb),0.04),
+          0 0 34px rgba(var(--fg-rgb),0.1),
+          inset 0 0 44px rgba(var(--fg-rgb),0.03);
         overflow: hidden;
         touch-action: none;
       }
@@ -151,7 +152,7 @@
         gap: 14px;
         padding: 24px;
         text-align: center;
-        background: rgba(0, 0, 0, 0.72);
+        background: rgba(var(--bg-rgb),0.72);
         cursor: pointer;
         transition: opacity 0.18s ease;
       }
@@ -165,8 +166,8 @@
         line-height: 1;
         letter-spacing: -0.02em;
         text-shadow:
-          0 0 18px rgba(255, 255, 255, 0.65),
-          0 0 46px rgba(255, 255, 255, 0.3);
+          0 0 18px rgba(var(--fg-rgb),0.65),
+          0 0 46px rgba(var(--fg-rgb),0.3);
       }
 
       .overlay .sub {
@@ -179,7 +180,7 @@
         display: block;
         margin-top: 6px;
         opacity: 1;
-        text-shadow: 0 0 14px rgba(255, 255, 255, 0.7);
+        text-shadow: 0 0 14px rgba(var(--fg-rgb),0.7);
       }
 
       .play-btn {
@@ -188,17 +189,17 @@
         padding: 14px 38px;
         font: inherit;
         font-size: 18px;
-        color: #000;
-        background: #fff;
+        color: var(--surface);
+        background: var(--fg);
         border: none;
         border-radius: 999px;
         cursor: pointer;
-        box-shadow: 0 0 26px rgba(255, 255, 255, 0.45);
+        box-shadow: 0 0 26px rgba(var(--fg-rgb),0.45);
         transition: transform 0.12s ease, box-shadow 0.12s ease;
       }
       .play-btn:hover,
       .play-btn:focus-visible {
-        box-shadow: 0 0 38px rgba(255, 255, 255, 0.7);
+        box-shadow: 0 0 38px rgba(var(--fg-rgb),0.7);
       }
       .play-btn:active {
         transform: scale(0.96);
@@ -220,18 +221,18 @@
         padding: 10px 22px;
         font: inherit;
         font-size: 15px;
-        color: #fff;
+        color: var(--fg);
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.35);
+        border: 1px solid rgba(var(--fg-rgb),0.35);
         border-radius: 999px;
         cursor: pointer;
-        text-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
-        box-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
+        text-shadow: 0 0 12px rgba(var(--fg-rgb),0.4);
+        box-shadow: 0 0 18px rgba(var(--fg-rgb),0.08);
         transition: border-color 0.15s ease, opacity 0.15s ease;
       }
       .pause-btn:hover:not(:disabled),
       .pause-btn:focus-visible:not(:disabled) {
-        border-color: rgba(255, 255, 255, 0.8);
+        border-color: rgba(var(--fg-rgb),0.8);
       }
       .pause-btn:disabled {
         opacity: 0.3;
@@ -278,24 +279,24 @@
         padding: 0;
         display: grid;
         place-items: center;
-        color: #fff;
-        background: #000;
-        border: 2px solid rgba(255, 255, 255, 0.92);
+        color: var(--fg);
+        background: var(--surface);
+        border: 2px solid rgba(var(--fg-rgb),0.92);
         border-radius: 50%;
         cursor: pointer;
         box-shadow:
-          0 0 18px rgba(255, 255, 255, 0.18),
-          inset 0 0 12px rgba(255, 255, 255, 0.06);
+          0 0 18px rgba(var(--fg-rgb),0.18),
+          inset 0 0 12px rgba(var(--fg-rgb),0.06);
         transition: background 0.3s ease, border-color 0.3s ease,
           box-shadow 0.3s ease, transform 0.3s ease;
       }
       .menu-btn:hover,
       .menu-btn:focus-visible {
-        background: rgba(255, 255, 255, 0.07);
-        border-color: #fff;
+        background: rgba(var(--fg-rgb),0.07);
+        border-color: var(--fg);
         box-shadow:
-          0 0 26px rgba(255, 255, 255, 0.32),
-          inset 0 0 12px rgba(255, 255, 255, 0.08);
+          0 0 26px rgba(var(--fg-rgb),0.32),
+          inset 0 0 12px rgba(var(--fg-rgb),0.08);
       }
       .menu-btn:active {
         transform: scale(0.94);
@@ -310,9 +311,9 @@
       .menu-icon .line {
         display: block;
         height: 2px;
-        background: #fff;
+        background: var(--fg);
         border-radius: 999px;
-        box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+        box-shadow: 0 0 8px rgba(var(--fg-rgb),0.65);
       }
       .menu-icon .line-top {
         width: 18px;
@@ -344,7 +345,7 @@
       .site-menu-backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(0, 0, 0, 0.82);
+        background: rgba(var(--bg-rgb),0.82);
         backdrop-filter: blur(22px);
         -webkit-backdrop-filter: blur(22px);
         opacity: 0;
@@ -388,11 +389,11 @@
         margin: 16px 0 0;
       }
       .site-menu-item {
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-top: 1px solid rgba(var(--fg-rgb),0.12);
         transition: opacity 0.45s ease;
       }
       .site-menu-item:last-child {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid rgba(var(--fg-rgb),0.12);
       }
       .site-menu-list:has(.site-menu-link:hover)
         .site-menu-item:not(:hover) {
@@ -405,7 +406,7 @@
         gap: 16px;
         min-height: 44px;
         padding: 26px 4px;
-        color: #fff;
+        color: var(--fg);
         text-decoration: none;
         text-align: right;
       }
@@ -417,8 +418,8 @@
       }
       .site-menu-link .label {
         text-shadow:
-          0 0 18px rgba(255, 255, 255, 0.35),
-          0 2px 28px rgba(0, 0, 0, 0.5);
+          0 0 18px rgba(var(--fg-rgb),0.35),
+          0 2px 28px rgba(var(--bg-rgb),0.5);
         transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.24, 1);
       }
       .site-menu-link .arr {
@@ -442,13 +443,13 @@
         justify-content: flex-end;
         gap: 16px;
         padding: 26px 4px;
-        color: rgba(255, 255, 255, 0.45);
+        color: rgba(var(--fg-rgb),0.45);
       }
       .soon-tag {
         font-size: 10.5px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(var(--fg-rgb),0.12);
         border-radius: 999px;
         padding: 5px 10px;
         line-height: 1;
@@ -503,7 +504,7 @@
       }
 
       :focus-visible {
-        outline: 2px solid #fff;
+        outline: 2px solid var(--fg);
         outline-offset: 3px;
       }
 
