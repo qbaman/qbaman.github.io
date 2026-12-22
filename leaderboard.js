@@ -58,7 +58,7 @@
         ".leaderboard-dialog h2{margin:0 0 8px;font-size:25px}" +
         ".leaderboard-dialog p{margin:0 0 18px;color:rgba(var(--fg-rgb),.65);line-height:1.45}" +
         ".leaderboard-dialog .leaderboard-dialog-hint{margin:10px 0 0;color:rgba(var(--fg-rgb),.45);font-size:12px}" +
-        ".leaderboard-dialog input{width:100%;min-height:48px;padding:10px 14px;border:1px solid rgba(var(--fg-rgb),.45);border-radius:999px;background:#080808;color:var(--fg);font:inherit;text-transform:lowercase;text-align:center}" +
+        ".leaderboard-dialog input{width:100%;min-height:48px;padding:10px 14px;border:1px solid rgba(var(--fg-rgb),.45);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;text-transform:lowercase;text-align:center}" +
         ".leaderboard-dialog input:focus-visible,.leaderboard-dialog button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}" +
         ".leaderboard-dialog-actions{display:flex;justify-content:center;gap:12px;margin-top:16px}" +
         ".leaderboard-dialog button{min-height:44px;padding:10px 18px;border:1px solid rgba(var(--fg-rgb),.45);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;text-transform:lowercase;cursor:pointer}" +
@@ -233,7 +233,12 @@
             status.textContent = "no scores yet.";
             return;
           }
-          status.textContent = "";
+          status.textContent = currentGame === "all" ? "select a game to see its ranked scores." : "";
+          if (currentGame !== "all" && SCORE_RULES[currentGame]) {
+            entries = entries.slice().sort(function (a, b) {
+              return SCORE_RULES[currentGame].lowerIsBetter ? Number(a.score) - Number(b.score) : Number(b.score) - Number(a.score);
+            });
+          }
           var header = document.createElement("div");
           header.className = "leaderboard-row leaderboard-head";
           header.setAttribute("aria-hidden", "true");
@@ -250,9 +255,9 @@
             var row = document.createElement("div");
             row.className = "leaderboard-row";
             row.setAttribute("role", "listitem");
-            if (index < 3) row.classList.add("top-three");
-            if (index === 0) row.classList.add("rank-one");
-            addCell(row, "leaderboard-rank", String(index + 1));
+            if (currentGame !== "all" && index < 3) row.classList.add("top-three");
+            if (currentGame !== "all" && index === 0) row.classList.add("rank-one");
+            addCell(row, "leaderboard-rank", currentGame === "all" ? "—" : String(index + 1));
             addCell(row, "leaderboard-name", entry.name);
             addCell(row, "leaderboard-score", formatScore(entry.game, Number(entry.score)));
             addCell(row, "leaderboard-game", entry.game === "flight" ? "night flight" : entry.game);
