@@ -6,12 +6,12 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
     <script src="/theme.js"></script>
-    <meta name="description" content="aman — projects and links." />
+    <meta name="description" content="aman — personal projects, browser games and useful tools." />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://qbaman.xyz/" />
     <meta property="og:title" content="aman" />
-    <meta property="og:description" content="aman — projects and links." />
+    <meta property="og:description" content="aman — personal projects, browser games and useful tools." />
     <meta property="og:image" content="https://qbaman.xyz/aman.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -104,7 +104,7 @@
         position:relative;z-index:1;height:100dvh;overflow:hidden;
         display:grid;place-items:center;text-align:center;padding:24px;
       }
-      .hero-inner{display:flex;flex-direction:column;align-items:center;will-change:transform;margin-left:clamp(0px,7vw,110px);perspective:700px}
+      .hero-inner{display:flex;flex-direction:column;align-items:center;will-change:transform;margin-left:0;perspective:700px}
       .name-float{transform-origin:50% 50%;will-change:transform}
       body.shaking .name-float,body.shaking .socials{pointer-events:none}
       h1{
@@ -139,6 +139,29 @@
          name shakes. */
       h1.settled .ch{animation:none;transform:none}
       .socials{display:flex;gap:8px;margin-top:30px}
+      .quick-nav{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;margin-top:10px}
+      .quick-nav a,.quick-nav button{font-size:14px;font-weight:400;color:var(--muted);padding:9px 2px;min-height:44px;display:inline-flex;align-items:center}
+      .quick-nav a:hover,.quick-nav button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+      .quick-nav .search-trigger{font-size:14px}
+      @media(max-width:360px){.quick-nav{gap:4px 12px}}
+      .preview-shot{margin:16px 0 0;text-align:left}
+      .preview-shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+      .preview-shot figcaption{margin-top:7px;font:400 13px/1.4 Arial,sans-serif;color:var(--muted)}
+      .project-features{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0;text-align:left}
+      .project-features div{padding:12px;border:1px solid var(--line);border-radius:10px}
+      .project-features strong{display:block;font-size:14px;margin-bottom:5px}
+      .project-features small{font:400 13px/1.4 Arial,sans-serif;color:var(--muted)}
+      .quick-search{width:min(440px,calc(100% - 32px));max-height:80dvh;overflow:auto;padding:20px;border:1px solid var(--line-strong);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 16px 60px rgba(0,0,0,.18)}
+      .quick-search::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+      .search-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+      .search-heading h2{font-size:22px;margin:0}
+      .quick-search input{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:12px;border-radius:10px}
+      .search-results{list-style:none;margin:10px 0 0;padding:0}
+      .search-results a{display:block;border-bottom:1px solid var(--line);padding:12px 5px;font-weight:400}
+      .search-results a:hover,.search-results a:focus-visible{background:var(--glass-soft)}
+      .search-empty{font-weight:400;color:var(--muted);font-size:14px}
+      @media(max-height:420px){.quick-nav{margin-top:0;gap:0 10px}.quick-nav a,.quick-nav button{min-height:36px}}
+      body.shaking .quick-nav{pointer-events:none}
       .social{
         width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
         color:var(--muted);border:1px solid transparent;
@@ -170,13 +193,13 @@
       .backdrop{
         position:absolute;inset:0;background:rgba(var(--bg-rgb),.82);
         backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-        opacity:0;transition:opacity .55s ease;
+        opacity:0;transition:opacity .32s ease;
       }
       .panel{
         position:absolute;top:0;right:0;bottom:0;width:min(560px,100vw);
         display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none;
         opacity:0;transform:translateX(48px);
-        transition:opacity .6s var(--ease),transform .6s var(--ease);
+        transition:opacity .32s var(--ease),transform .32s var(--ease);
         overflow:hidden;text-align:right;
         padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
       }
@@ -193,22 +216,22 @@
         transition:background .3s ease,color .3s ease,border-color .3s ease,transform .45s var(--ease);
       }
       .icon-btn:hover{background:var(--glass-soft);color:var(--ink);border-color:var(--line-strong);transform:translateX(-3px)}
-      .panel-body{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 40px 34px}
+      .panel-body{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 40px 34px}
       .view{display:none}
       .view.active{display:block}
       @media (prefers-reduced-motion:no-preference){
-        .view.active .stagger{opacity:0;transform:translateX(44px);animation:item-in .85s var(--ease) forwards}
-        .view.active .stagger:nth-child(1){animation-delay:.08s}
-        .view.active .stagger:nth-child(2){animation-delay:.18s}
-        .view.active .stagger:nth-child(3){animation-delay:.28s}
-        .view.active .stagger:nth-child(4){animation-delay:.38s}
-        .view.active .stagger:nth-child(5){animation-delay:.46s}
-        .view.active .stagger:nth-child(6){animation-delay:.54s}
-        .view.active .stagger:nth-child(7){animation-delay:.62s}
-        .view.active .stagger:nth-child(8){animation-delay:.7s}
-        .view.active .stagger:nth-child(9){animation-delay:.76s}
+        .view.active .stagger{opacity:0;transform:translateX(16px);animation:item-in .38s var(--ease) forwards}
+        .view.active .stagger:nth-child(1){animation-delay:.025s}
+        .view.active .stagger:nth-child(2){animation-delay:.055s}
+        .view.active .stagger:nth-child(3){animation-delay:.085s}
+        .view.active .stagger:nth-child(4){animation-delay:.115s}
+        .view.active .stagger:nth-child(5){animation-delay:.145s}
+        .view.active .stagger:nth-child(6){animation-delay:.175s}
+        .view.active .stagger:nth-child(7){animation-delay:.205s}
+        .view.active .stagger:nth-child(8){animation-delay:.235s}
+        .view.active .stagger:nth-child(9){animation-delay:.265s}
         @keyframes item-in{to{opacity:1;transform:none}}
-        .view.active .view-title{opacity:0;transform:translateX(44px);animation:item-in .85s var(--ease) .04s forwards}
+        .view.active .view-title{opacity:0;transform:translateX(16px);animation:item-in .38s var(--ease) .04s forwards}
       }
       .menu-list{list-style:none;margin:16px 0 0;padding:0}
       .menu-item{border-top:1px solid var(--line);transition:opacity .45s ease}
@@ -383,8 +406,35 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#discord-icon"/></svg>
           </a>
         </nav>
+        <nav class="quick-nav" aria-label="Explore">
+          <a href="/#projects">projects</a>
+          <a href="/games/">games</a>
+          <a href="/#about">about</a>
+          <button class="search-trigger" id="searchTrigger" type="button" aria-haspopup="dialog">search</button>
+        </nav>
       </div>
     </main>
+    <dialog class="quick-search" id="quickSearch" aria-labelledby="searchHeading">
+      <div class="search-heading"><h2 id="searchHeading">find something</h2><button id="searchClose" type="button" aria-label="Close search">×</button></div>
+      <input type="search" id="searchInput" placeholder="search projects, games, tools…" aria-label="Search site" autocomplete="off">
+      <ul class="search-results" id="searchResults">
+        <li><a href="/#projects">projects</a></li>
+        <li><a href="/#location-lab">location lab</a></li>
+        <li><a href="/#memories-rescue">memories rescue</a></li>
+        <li><a href="/#snatch">snatch</a></li>
+        <li><a href="/games/">games</a></li>
+        <li><a href="/games/snake/">snake</a></li>
+        <li><a href="/games/reaction/">reaction</a></li>
+        <li><a href="/games/aim/">aim trainer</a></li>
+        <li><a href="/games/dino/">dino run</a></li>
+        <li><a href="/games/flight/">night flight</a></li>
+        <li><a href="/password/">password generator</a></li>
+        <li><a href="/#about">about</a></li>
+        <li><a href="/#socials">socials</a></li>
+        <li><a href="/#changelog">changelog</a></li>
+      </ul>
+      <p id="searchEmpty" class="search-empty" role="status" hidden>no matches.</p>
+    </dialog>
     <div class="overlay" id="overlay" hidden>
       <div class="backdrop" id="backdrop"></div>
       <section class="panel" role="dialog" aria-modal="true" aria-label="Menu" id="panel">
@@ -408,10 +458,10 @@
                 </button>
               </li>
               <li class="menu-item">
-                <div class="menu-soon stagger" aria-hidden="true">
-                  <span class="label">about</span>
-                  <span class="soon-tag">SOON</span>
-                </div>
+                <button class="menu-link stagger" type="button" data-open="about">
+                  <span class="label">about<span class="hint">a little about this site</span></span>
+                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
+                </button>
               </li>
               <li class="menu-item">
                 <button class="menu-link stagger" type="button" data-open="more">
@@ -421,6 +471,18 @@
               </li>
             </ul>
           </div>
+          <div class="view" data-view="about">
+            <h2 class="view-title">about</h2>
+            <p class="show-lede stagger">hey, i'm aman.</p>
+            <p class="show-sub stagger">i build useful little tools, browser games and experiments. this is my corner of the internet to share them.</p>
+            <div class="show-sec stagger"><h3>elsewhere</h3><p>see what i'm working on over on <a href="https://github.com/qbaman" target="_blank" rel="noopener noreferrer">github</a>.</p></div>
+            <div class="show-sec stagger"><button class="more-link" type="button" data-open="changelog">site changelog</button></div>
+          </div>
+          <div class="view" data-view="changelog">
+            <h2 class="view-title">changelog</h2>
+            <div class="show-sec stagger"><h3>portfolio refresh</h3><p>quicker navigation, a searchable site, project previews and a daily arcade pick.</p></div>
+            <div class="show-sec stagger"><h3>previous updates</h3><p>see the <a href="https://github.com/qbaman/qbaman.github.io/commits/main/" target="_blank" rel="noopener noreferrer">full commit history on github</a>.</p></div>
+          </div>
           <div class="view" data-view="projects">
             <h2 class="view-title">projects</h2>
             <ol class="project-list">
@@ -428,7 +490,7 @@
                 <button class="stagger" type="button" data-open="location-lab" aria-label="location lab — what it is and what you need">
                   <span class="p-body">
                     <span class="p-title">location lab</span>
-                    <span class="p-desc">ios location changer.</span>
+                    <span class="p-desc">developer location simulation tool.</span>
                     <span class="p-tags"><span class="tag">windows app</span></span>
                   </span>
                   <span class="p-arrow" aria-hidden="true">→</span>
@@ -462,10 +524,11 @@
           <div class="view" data-view="location-lab">
             <h2 class="view-title">location lab <a class="credit" href="https://github.com/qbaman/location-lab" target="_blank" rel="noopener noreferrer">by aman</a></h2>
             <div class="show-meta stagger">
-              <p class="show-sub">ios location changer.</p>
+              <p class="show-sub">developer location simulation tool.</p>
               <a class="tag" href="https://github.com/qbaman/location-lab/releases/latest" target="_blank" rel="noopener noreferrer">windows app · v0.4.0</a>
             </div>
             <p class="show-lede stagger"><a href="https://github.com/qbaman/location-lab/releases/latest" target="_blank" rel="noopener noreferrer">download location lab</a>, plug in your iphone and pick a place on the map. your phone thinks it&rsquo;s there.</p>
+            <div class="project-features stagger"><div><strong>point simulation</strong><small>select one location on a map</small></div><div><strong>route simulation</strong><small>draw a route for developer testing</small></div></div>
             <p class="show-apps stagger">works with <b>apple maps</b>, <b>snap maps</b> and other apps that use your iphone&rsquo;s location.</p>
             <div class="show-sec stagger">
               <h3>how it works</h3>
@@ -507,6 +570,7 @@
               <a class="tag" href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">web tool · v0.1</a>
             </div>
             <p class="show-lede stagger">snapchat wants you to pay for your own memories. <a href="/memories-rescue/" target="_blank" rel="noopener noreferrer">get them back</a> with the right dates, for free.</p>
+            <div class="project-features stagger"><div><strong>drop your export</strong><small>scan official ZIP files locally</small></div><div><strong>restore your library</strong><small>review dates, captions and duplicates</small></div></div>
             <p class="show-apps stagger"><b>100% local</b> — your photos never leave your device. no uploads, no account, no tracking.</p>
             <div class="show-sec stagger">
               <h3>why use this</h3>
@@ -538,7 +602,15 @@
             <p class="show-sub">link to mp4/mp3 downloader</p>
             <a class="tag" href="https://github.com/qbaman/snatch/releases/latest" target="_blank" rel="noopener noreferrer">v0.1.0 · source on github</a>
           </div>
-          <p class="show-lede stagger">paste a youtube, instagram, x or tiktok link and keep the clip as mp4 or mp3. runs on your own pc, free.</p>
+          <p class="show-lede stagger">paste a supported video link and keep the clip as mp4 or mp3. runs on your own pc, free.</p>
+          <figure class="preview-shot stagger">
+            <img src="/assets/projects/snatch-video.png" alt="Snatch's MP4 download interface" width="940" height="680" loading="lazy">
+            <figcaption>snatch — MP4 mode</figcaption>
+          </figure>
+          <figure class="preview-shot stagger">
+            <img src="/assets/projects/snatch-audio.png" alt="Snatch's MP3 audio interface" width="940" height="680" loading="lazy">
+            <figcaption>snatch — MP3 mode</figcaption>
+          </figure>
           <p class="show-apps stagger"><b>100% local</b> — downloads happen on your computer. no accounts, no tracking.</p>
           <div class="show-sec stagger">
             <h3>why i built it</h3>
@@ -612,7 +684,7 @@
                 <a class="stagger" href="/games/" aria-label="games">
                   <span class="p-body">
                     <span class="p-title">games</span>
-                    <span class="p-desc">snake &middot; reaction &middot; aim trainer &middot; dino run</span>
+                    <span class="p-desc">snake &middot; reaction &middot; aim trainer &middot; dino run &middot; night flight</span>
                   </span>
                   <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
                 </a>
@@ -1230,16 +1302,17 @@
         var backBtn = document.getElementById('backBtn');
         var views = panel.querySelectorAll('.view');
         var titles = {
-          menu: 'menu', projects: 'projects', socials: 'socials',
+          menu: 'menu', projects: 'projects', socials: 'socials', about: 'about', changelog: 'changelog',
           'location-lab': 'location lab', 'memories-rescue': 'memories rescue', snatch: 'snatch', more: 'more'
         };
         var parents = {
-          projects: 'menu', socials: 'menu', 'location-lab': 'projects',
+          projects: 'menu', socials: 'menu', about: 'menu', changelog: 'about', 'location-lab': 'projects',
           'memories-rescue': 'projects', snatch: 'projects', more: 'menu'
         };
         var current = 'menu', closeTimer = null;
         function showView(name, focusFirst) {
           current = name;
+          document.getElementById('panelBody').scrollTop = 0;
           views.forEach(function (v) {
             var isActive = v.getAttribute('data-view') === name;
             v.classList.toggle('active', isActive);
@@ -1265,8 +1338,7 @@
         // landing on the homepage first.
         function deepLinkView() {
           var hash = (location.hash || '').replace(/^#/, '');
-          return (hash === 'socials' || hash === 'projects' || hash === 'more')
-            ? hash : null;
+          return Object.prototype.hasOwnProperty.call(parents, hash) ? hash : null;
         }
         function openOverlay(view) {
           clearTimeout(closeTimer);
@@ -1275,6 +1347,7 @@
             return;
           }
           overlay.hidden = false;
+          heroInner.inert = true;
           showView(view || 'menu', false);
           requestAnimationFrame(function () {
             requestAnimationFrame(function () { overlay.classList.add('open'); });
@@ -1295,17 +1368,18 @@
             } catch (err) {}
           }
           overlay.classList.remove('open');
+          heroInner.inert = false;
           menuBtn.setAttribute('aria-expanded', 'false');
           menuBtn.setAttribute('aria-label', 'menu');
           menuBtn.focus({ preventScroll: true });
-          closeTimer = setTimeout(function () { overlay.hidden = true; }, 620);
+          closeTimer = setTimeout(function () { overlay.hidden = true; }, reduced ? 0 : 340);
         }
         function backOneLevel() {
           if (current !== 'menu') showView(parents[current] || 'menu', true);
           else closeOverlay();
         }
         menuBtn.addEventListener('click', function () {
-          if (overlay.hidden) openOverlay(); else closeOverlay();
+          if (menuBtn.getAttribute('aria-expanded') !== 'true') openOverlay(); else closeOverlay();
         });
         backdrop.addEventListener('click', backOneLevel);
         backBtn.addEventListener('click', function () { showView(parents[current] || 'menu', true); });
@@ -1313,7 +1387,7 @@
           btn.addEventListener('click', function () { showView(btn.getAttribute('data-open'), true); });
         });
         document.addEventListener('keydown', function (e) {
-          if (overlay.hidden) return;
+          if (overlay.hidden || document.getElementById('quickSearch').open) return;
           if (e.key === 'Escape') {
             backOneLevel();
           }
@@ -1335,6 +1409,40 @@
         window.addEventListener('hashchange', function () {
           var view = deepLinkView();
           if (view) openOverlay(view);
+        });
+        var searchDialog = document.getElementById('quickSearch');
+        var searchInput = document.getElementById('searchInput');
+        var searchRows = Array.from(document.querySelectorAll('#searchResults li'));
+        var searchTrigger = document.getElementById('searchTrigger');
+        function filterSearch() {
+          var q = searchInput.value.trim().toLowerCase();
+          searchRows.forEach(function (row) { row.hidden = !row.textContent.toLowerCase().includes(q); });
+          document.getElementById('searchEmpty').hidden = searchRows.some(function (row) { return !row.hidden; });
+        }
+        function openSearch() {
+          if (searchDialog.open) return;
+          if (!overlay.hidden) closeOverlay();
+          searchDialog.showModal();
+          searchInput.value = '';
+          filterSearch();
+          searchInput.focus();
+        }
+        searchTrigger.addEventListener('click', openSearch);
+        document.getElementById('searchClose').addEventListener('click', function () { searchDialog.close(); });
+        searchInput.addEventListener('input', filterSearch);
+        searchInput.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            var first = searchRows.find(function (row) { return !row.hidden; });
+            if (first) { event.preventDefault(); first.querySelector('a').click(); }
+          }
+        });
+        document.getElementById('searchResults').addEventListener('click', function (event) {
+          if (event.target.closest('a')) searchDialog.close();
+        });
+        document.addEventListener('keydown', function (event) {
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault(); openSearch();
+          }
         });
         var startView = deepLinkView();
         if (startView) openOverlay(startView);
