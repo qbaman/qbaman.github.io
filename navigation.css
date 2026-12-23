@@ -40,3 +40,11 @@ body[data-drawer-page] #themeBtn svg{width:22px;height:22px}
 
 /* Keep the menu in front of floating controls, including the tool header. */
 #menuBtn.qb-menu-button{margin:0}
+
+/* Reserve the floating button's space in headers that previously used inline controls. */
+@media(max-width:1080px){.header-right:has(>#menuBtn.qb-menu-button){padding-right:58px}}
+@media(max-width:700px){
+  header:has(>#menuBtn.qb-menu-button){padding-right:54px}
+  .qb-drawer .qb-backdrop,.qb-drawer.qb-aim-drawer{background:rgba(var(--bg-rgb),.98)}
+}
+@media(max-width:380px){header:has(>#menuBtn.qb-menu-button) .quiet{min-width:35px;padding:5px}}
