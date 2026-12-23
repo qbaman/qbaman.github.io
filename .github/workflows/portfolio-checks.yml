@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  checks:
+  core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,9 +13,14 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/core.test.cjs
+  responsive:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    steps:
+      - uses: actions/checkout@v4
       - run: npm install --no-save --no-package-lock playwright@1.58.2
-      - run: npx playwright install chromium
       - run: |
           python3 -m http.server 8765 >/tmp/site.log 2>&1 &
-          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node tests/responsive.cjs
