@@ -1,4 +1,4 @@
-const CACHE='qbaman-site-v1';
+const CACHE='qbaman-site-v2';
 const CORE=['/','/offline.html','/theme.js','/theme.css','/playground.css','/site-menu.css','/site-menu.js','/ambient.js','/leaderboard.js?v=5','/leaderboard.css','/favicon.png','/manifest.webmanifest','/assets/icons/icon-192.png','/assets/icons/icon-512.png','/games/','/games/snake/','/games/reaction/','/games/aim/','/games/dino/','/games/dino/dino.css','/games/dino/dino.js','/games/flight/','/games/flight/flight.js','/games/lab/','/games/lab/game.css','/games/lab/game.js','/arcade/','/arcade/stats.js','/arcade/profile.js','/tools/','/tools/qr.js','/tools/tools.js','/password/','/activity/','/activity/activity.js','/terminal/','/terminal/terminal.js','/assets/projects/location-lab.jpg','/assets/projects/memories-rescue.jpg','/assets/projects/snatch-video.png','/assets/projects/snatch-audio.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('qbaman-site-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

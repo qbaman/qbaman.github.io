@@ -41,7 +41,7 @@
 })()
 
 // Installable site shell, without requiring a network connection for cached games.
-if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
+if ('serviceWorker' in navigator && window.isSecureContext) {
   addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
 if (!document.querySelector('link[rel="manifest"]')) {
