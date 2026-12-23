@@ -32,6 +32,7 @@
   }
 
   function offer(game, score, stillEligible) {
+    if (window.ArcadeStats) window.ArcadeStats.record(game, Number(score));
     if (!isValidScore(game, score)) return;
     fetch(API + "?game=" + encodeURIComponent(game), { cache: "no-store" })
       .then(function (response) {

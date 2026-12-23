@@ -259,6 +259,7 @@
         <div><strong>daily arcade pick</strong><p id="dailyGame">a different game each day</p></div>
         <a id="dailyLink" href="/games/snake/">play today</a>
       </section>
+      <p style="margin:0 0 20px"><a href="/arcade/" style="text-decoration:underline">your arcade profile, achievements &amp; weekly rankings ↗</a></p>
       <nav class="grid" aria-label="games">
         <a class="card" href="/games/snake/">
           <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>
@@ -321,17 +322,11 @@
           <span class="best" data-best="qbaman-best-flight" data-unit=" rings"></span>
         </a>
 
-        <div class="card soon" aria-hidden="true">
-          <span class="motif">
-            <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-linecap="round">
-              <circle cx="34" cy="45" r="5" fill="currentColor" stroke="none"/>
-              <circle cx="60" cy="45" r="5" fill="currentColor" stroke="none"/>
-              <circle cx="86" cy="45" r="5" fill="currentColor" stroke="none"/>
-            </svg>
-          </span>
-          <span class="name">soon</span>
-          <span class="desc">more games on the way.</span>
-        </div>
+        <a class="card" href="/games/lab/?game=sum"><span class="arrow" aria-hidden="true"><span class="diagonal"></span></span><span class="motif" aria-hidden="true" style="font-size:64px;line-height:1">▦</span><span class="name">sum shift</span><span class="desc">merge tiles toward 1024.</span><span class="best" data-arcade="sum"></span></a>
+        <a class="card" href="/games/lab/?game=mine"><span class="arrow" aria-hidden="true"><span class="diagonal"></span></span><span class="motif" aria-hidden="true" style="font-size:64px;line-height:1">✳</span><span class="name">minefield</span><span class="desc">clear the grid without hitting mines.</span><span class="best" data-arcade="mine"></span></a>
+        <a class="card" href="/games/lab/?game=memory"><span class="arrow" aria-hidden="true"><span class="diagonal"></span></span><span class="motif" aria-hidden="true" style="font-size:64px;line-height:1">▥</span><span class="name">memory grid</span><span class="desc">match pairs before the moves run out.</span><span class="best" data-arcade="memory"></span></a>
+        <a class="card" href="/games/lab/?game=typing"><span class="arrow" aria-hidden="true"><span class="diagonal"></span></span><span class="motif" aria-hidden="true" style="font-size:64px;line-height:1">⌨</span><span class="name">typing sprint</span><span class="desc">type accurately against the clock.</span><span class="best" data-arcade="typing"></span></a>
+        <a class="card" href="/games/lab/?game=orbit"><span class="arrow" aria-hidden="true"><span class="diagonal"></span></span><span class="motif" aria-hidden="true" style="font-size:64px;line-height:1">◎</span><span class="name">orbit defense</span><span class="desc">defend your ship from incoming waves.</span><span class="best" data-arcade="orbit"></span></a>
       </nav>
 
       <section class="leaderboard" id="leaderboard" aria-label="leaderboard">
@@ -355,16 +350,13 @@
       </section>
     </main>
 
+    <script src="/arcade/stats.js"></script>
     <script>
       (function () {
-        var arcade = [
-          ['snake','snake'], ['reaction','reaction'], ['aim','aim trainer'],
-          ['dino','dino run'], ['flight','night flight']
-        ];
-        var day = Math.floor(Date.now() / 86400000);
-        var pick = arcade[day % arcade.length];
-        document.getElementById('dailyGame').textContent = pick[1];
-        document.getElementById('dailyLink').href = '/games/' + pick[0] + '/';
+        var pick = ArcadeStats.daily();
+        document.getElementById('dailyGame').textContent = ArcadeStats.names[pick.game];
+        document.getElementById('dailyLink').href = ArcadeStats.url(pick.game);
+        document.querySelectorAll('[data-arcade]').forEach(function(el){var g=el.dataset.arcade,b=ArcadeStats.personal(g);if(b!==null)el.textContent='best: '+b+' '+ArcadeStats.units[g];});
         // best scores saved by each game page in this browser
         function readBest(key) {
           var raw;
@@ -405,6 +397,6 @@
 
       })();
     </script>
-    <script defer src="/leaderboard.js?v=4"></script>
+    <script defer src="/leaderboard.js?v=5"></script>
   </body>
 </html>

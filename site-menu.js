@@ -25,6 +25,7 @@
   var menuPanel = document.getElementById('menuPanel');
   var more = menuPanel.querySelector('.more-pages');
   var summary = more.querySelector('summary');
+  [['/tools/','tools'],['/activity/','activity'],['/arcade/','arcade profile']].forEach(function(item){var link=document.createElement('a');link.href=item[0];link.textContent=item[1];more.appendChild(link);});
   more.addEventListener('toggle', function () {
     if (more.open) more.scrollIntoView({ block: 'nearest' });
   });
