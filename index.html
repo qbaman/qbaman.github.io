@@ -420,7 +420,7 @@
         <li><a href="/#memories-rescue">memories rescue</a></li>
         <li><a href="/#snatch">snatch</a></li>
         <li><a href="/games/">arcade</a></li>
-        <li><a href="/tools/">tools — qr, image converter, colour, json</a></li>
+        <li><a href="/#tools">tools — qr, image converter, colour, json</a></li>
         <li><a href="/activity/">github activity</a></li>
         <li><a href="/terminal/">terminal</a></li>
         <li><a href="/games/lab/?game=sum">sum shift</a></li>
@@ -453,7 +453,7 @@
   <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/"><span class="label">home</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
   <li class="menu-item qb-nav-item"><button class="menu-link qb-nav-link" type="button" data-open="projects"><span class="label">projects</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></button></li>
   <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/games/"><span class="label">games</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
-  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/tools/"><span class="label">tools</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><button class="menu-link qb-nav-link" type="button" data-open="tools"><span class="label">tools</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></button></li>
   <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/activity/"><span class="label">activity</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
   <li class="menu-item qb-nav-item"><button class="menu-link qb-nav-link" type="button" data-open="about"><span class="label">about</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></button></li>
   <li class="menu-item qb-nav-item"><button class="menu-link qb-nav-link" type="button" data-open="socials"><span class="label">socials</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></button></li>
@@ -470,6 +470,65 @@
             <h2 class="view-title">changelog</h2>
             <div class="show-sec stagger"><h3>portfolio refresh</h3><p>quicker navigation, a searchable site, project previews and a daily arcade pick.</p></div>
             <div class="show-sec stagger"><h3>previous updates</h3><p>see the <a href="https://github.com/qbaman/qbaman.github.io/commits/main/" target="_blank" rel="noopener noreferrer">full commit history on github</a>.</p></div>
+          </div>
+          <div class="view" data-view="tools">
+            <h2 class="view-title">tools</h2>
+            <ol class="project-list">
+              <li class="project">
+                <a class="stagger" href="/tools/qr/">
+                  <span class="p-body">
+                    <span class="p-title">qr code</span>
+                    <span class="p-desc">turn text or a link into a scannable code</span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
+                </a>
+              </li>
+              <li class="project">
+                <a class="stagger" href="/tools/image/">
+                  <span class="p-body">
+                    <span class="p-title">image tools</span>
+                    <span class="p-desc">compress, resize and change format</span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
+                </a>
+              </li>
+              <li class="project">
+                <a class="stagger" href="/tools/colour/">
+                  <span class="p-body">
+                    <span class="p-title">colour picker</span>
+                    <span class="p-desc">find a colour and copy hex, RGB or HSL</span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
+                </a>
+              </li>
+              <li class="project">
+                <a class="stagger" href="/tools/json/">
+                  <span class="p-body">
+                    <span class="p-title">json formatter</span>
+                    <span class="p-desc">validate, format and minify JSON</span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
+                </a>
+              </li>
+              <li class="project">
+                <a class="stagger" href="/password/">
+                  <span class="p-body">
+                    <span class="p-title">password generator</span>
+                    <span class="p-desc">generate a password locally</span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
+                </a>
+              </li>
+              <li class="project">
+                <a class="stagger" href="/memories-rescue/">
+                  <span class="p-body">
+                    <span class="p-title">memories rescue</span>
+                    <span class="p-desc">restore your Snapchat export</span>
+                  </span>
+                  <span class="p-arrow" aria-hidden="true"><span class="diagonal"></span></span>
+                </a>
+              </li>
+            </ol>
           </div>
           <div class="view" data-view="projects">
             <h2 class="view-title">projects</h2>
@@ -1292,11 +1351,11 @@
         var backBtn = document.getElementById('backBtn');
         var views = panel.querySelectorAll('.view');
         var titles = {
-          menu: 'menu', projects: 'projects', socials: 'socials', about: 'about', changelog: 'changelog',
+          menu: 'menu', projects: 'projects', tools: 'tools', socials: 'socials', about: 'about', changelog: 'changelog',
           'location-lab': 'location lab', 'memories-rescue': 'memories rescue', snatch: 'snatch', more: 'more'
         };
         var parents = {
-          projects: 'menu', socials: 'menu', about: 'menu', changelog: 'about', 'location-lab': 'projects',
+          projects: 'menu', tools: 'menu', socials: 'menu', about: 'menu', changelog: 'about', 'location-lab': 'projects',
           'memories-rescue': 'projects', snatch: 'projects', more: 'menu'
         };
         var current = 'menu', closeTimer = null;
@@ -1399,6 +1458,7 @@
         window.addEventListener('hashchange', function () {
           var view = deepLinkView();
           if (view) openOverlay(view);
+          else if (!overlay.hidden) closeOverlay();
         });
         var searchDialog = document.getElementById('quickSearch');
         var searchInput = document.getElementById('searchInput');
