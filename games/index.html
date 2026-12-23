@@ -199,7 +199,7 @@
     <link rel="stylesheet" href="/site-menu.css" />
     <script defer src="/site-menu.js"></script>
     <script defer src="/ambient.js"></script>
-  </head>
+  <link rel="stylesheet" href="/navigation.css"></head>
   <body>
     <button type="button" id="themeBtn" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -209,44 +209,22 @@
     </button>
     <div id="glow" aria-hidden="true"></div>
 
-    <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuOverlay" aria-label="menu"><span class="bars" aria-hidden="true"><span></span><span></span></span></button>
+    <button class="menu-btn qb-menu-button" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuOverlay" aria-label="menu"><span class="qb-bars" aria-hidden="true"><span></span><span></span></span></button>
 
-    <div class="menu-overlay" id="menuOverlay" hidden>
-      <div class="menu-backdrop" id="menuBackdrop" aria-hidden="true"></div>
-      <section class="menu-panel" id="menuPanel" role="dialog" aria-modal="true" aria-label="Menu">
-        <div class="menu-panel-body">
+    <div class="menu-overlay qb-drawer" id="menuOverlay" hidden>
+      <div class="menu-backdrop qb-backdrop" id="menuBackdrop" aria-hidden="true"></div>
+      <section class="menu-panel qb-drawer-panel" id="menuPanel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="menu-panel-body qb-drawer-body">
           <nav aria-label="Site">
-            <ul class="menu-list">
-              <li class="menu-item">
-                <a class="menu-link" href="/">
-                  <span class="label">home</span>
-                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-                </a>
-              </li>
-              <li class="menu-item">
-                <a class="menu-link" href="/#socials">
-                  <span class="label">socials</span>
-                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-                </a>
-              </li>
-              <li class="menu-item">
-                <a class="menu-link" href="/#projects">
-                  <span class="label">projects</span>
-                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-                </a>
-              </li>
-              <li class="menu-item">
-                <a class="menu-link" href="/#about"><span class="label">about</span></a>
-              </li>
-              <li class="menu-item">
-                <details class="more-pages">
-                  <summary class="menu-link"><span class="label">more</span><span class="arr" aria-hidden="true">+</span></summary>
-                  <a href="/games/">games</a>
-                  <a href="/password/">password generator</a>
-                  <a href="/memories-rescue/">memories rescue</a>
-                </details>
-              </li>
-            </ul>
+            <ul class="menu-list qb-nav-list">
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/"><span class="label">home</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#projects"><span class="label">projects</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/games/"><span class="label">games</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/tools/"><span class="label">tools</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/activity/"><span class="label">activity</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#about"><span class="label">about</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#socials"><span class="label">socials</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+</ul>
           </nav>
         </div>
       </section>
@@ -259,7 +237,6 @@
         <div><strong>daily arcade pick</strong><p id="dailyGame">a different game each day</p></div>
         <a id="dailyLink" href="/games/snake/">play today</a>
       </section>
-      <p style="margin:0 0 20px"><a href="/arcade/" style="text-decoration:underline">your arcade profile, achievements &amp; weekly rankings ↗</a></p>
       <nav class="grid" aria-label="games">
         <a class="card" href="/games/snake/">
           <span class="arrow" aria-hidden="true"><span class="diagonal"></span></span>

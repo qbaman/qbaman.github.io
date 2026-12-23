@@ -617,14 +617,14 @@
     <script defer src="/arcade/stats.js"></script>
     <script defer src="/leaderboard.js?v=5"></script>
     <script defer src="/ambient.js"></script>
-  </head>
+  <link rel="stylesheet" href="/navigation.css"></head>
   <body>
     <div class="app">
       <header>
         <a class="back" href="/games/"><span aria-hidden="true">←</span> games</a>
         <div class="header-right">
           <div class="best">best <strong id="bestValue">0</strong></div>
-          <button class="menu-btn" id="menuBtn" type="button" aria-label="menu" aria-expanded="false" aria-controls="menuOverlay"><span class="menu-line menu-line-top" aria-hidden="true"></span><span class="menu-line menu-line-bottom" aria-hidden="true"></span></button>
+          <button class="menu-btn qb-menu-button" id="menuBtn" type="button" aria-label="menu" aria-expanded="false" aria-controls="menuOverlay"><span class="qb-bars" aria-hidden="true"><span></span><span></span></span></button>
         </div>
       </header>
 
@@ -677,16 +677,16 @@
       <p class="sr-only" id="announcer" aria-live="polite"></p>
     </div>
 
-    <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
-      <nav class="menu-panel" aria-label="menu">
-        <a href="/">home</a>
-        <a href="/#socials">socials</a>
-        <a href="/#projects">projects</a>
-        <a href="/games/">games</a>
-        <a href="/password/">password generator</a>
-        <a href="/memories-rescue/">memories rescue</a>
-        <a href="/#about">about</a>
-      </nav>
+    <div class="menu-overlay qb-drawer qb-aim-drawer" id="menuOverlay" aria-hidden="true">
+      <nav class="menu-panel qb-drawer-panel qb-drawer-body" aria-label="menu"><ul class="menu-list qb-nav-list">
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/"><span class="label">home</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#projects"><span class="label">projects</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/games/"><span class="label">games</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/tools/"><span class="label">tools</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/activity/"><span class="label">activity</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#about"><span class="label">about</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#socials"><span class="label">socials</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+</ul></nav>
     </div>
 
     <section class="leaderboard game-leaderboard" data-leaderboard-game="aim" aria-label="aim leaderboard">

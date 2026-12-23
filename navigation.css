@@ -1,0 +1,42 @@
+/* One site drawer for portfolio pages and games. Game-specific controls stay local. */
+#menuBtn.qb-menu-button {
+  position:fixed; top:max(16px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));left:auto;
+  z-index:1001;width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;
+  border:2px solid var(--fg);border-radius:50%;background:rgba(var(--bg-rgb),.85);color:var(--fg);
+  box-shadow:0 0 14px rgba(var(--fg-rgb),.35),inset 0 0 8px rgba(var(--fg-rgb),.08);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;
+}
+#menuBtn.qb-menu-button:hover {background:rgba(var(--fg-rgb),.12);box-shadow:0 0 22px rgba(var(--fg-rgb),.55)}
+#menuBtn.qb-menu-button:focus-visible {outline:2px solid var(--fg);outline-offset:3px}
+.qb-bars{position:relative;display:block;width:17px;height:11px}
+.qb-bars span{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:var(--fg);box-shadow:0 0 6px rgba(var(--fg-rgb),.65);transition:transform .35s,top .35s,width .35s}
+.qb-bars span:first-child{top:0}
+.qb-bars span:last-child{top:9px;width:68%}
+#menuBtn[aria-expanded="true"] .qb-bars span:first-child{top:4.5px;transform:rotate(45deg)}
+#menuBtn[aria-expanded="true"] .qb-bars span:last-child{top:4.5px;width:100%;transform:rotate(-45deg)}
+.qb-drawer.qb-drawer {position:fixed;inset:0;z-index:1000;overflow:hidden}
+.qb-drawer[hidden]{display:none!important}
+.qb-drawer .qb-backdrop {background:rgba(var(--bg-rgb),.82);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.qb-drawer.qb-aim-drawer{background:rgba(var(--bg-rgb),.82);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.qb-drawer .qb-drawer-panel {position:absolute;inset:0 0 0 auto;width:min(560px,100vw);max-width:none;height:auto;box-sizing:border-box;background:transparent;border:0;box-shadow:none;text-align:right}
+.qb-drawer .qb-drawer-body {box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px clamp(24px,6vw,40px) 34px;min-height:0;align-items:stretch}
+.qb-drawer:not(#overlay) .qb-drawer-body:not(.qb-drawer-panel),#overlay.qb-drawer:not(:has(.panel-head)) .qb-drawer-body {margin-top:calc(72px + env(safe-area-inset-top,0px))}
+.qb-drawer .qb-drawer-panel.qb-drawer-body {padding-top:calc(84px + env(safe-area-inset-top,0px));backdrop-filter:none;-webkit-backdrop-filter:none}
+.qb-drawer .qb-nav-list {width:100%;margin:12px 0 0;padding:0;list-style:none}
+.qb-drawer .qb-nav-item {margin:0;padding:0;border:0;border-top:1px solid rgba(var(--fg-rgb),.12);transition:opacity .3s}
+.qb-drawer .qb-nav-item:last-child{border-bottom:1px solid rgba(var(--fg-rgb),.12)}
+.qb-drawer .qb-nav-link {box-sizing:border-box;width:100%;margin:0;display:flex;justify-content:flex-end;align-items:center;gap:16px;min-height:44px;padding:20px 4px;border:0;background:transparent;color:var(--fg);text-decoration:none;text-align:right;font:inherit;cursor:pointer}
+.qb-drawer .qb-nav-link .label {font-size:clamp(32px,7vw,46px);font-weight:650;line-height:1.05;letter-spacing:-.035em;text-shadow:0 0 18px rgba(var(--fg-rgb),.28);transition:transform .35s}
+.qb-drawer .qb-nav-arrow{font-size:20px;line-height:1;color:rgba(var(--fg-rgb),.55);transition:transform .35s}
+.qb-drawer .qb-nav-link:is(:hover,:focus-visible) .label{transform:translateX(-8px)}
+.qb-drawer .qb-nav-link:is(:hover,:focus-visible) .qb-nav-arrow{transform:translate(3px,-3px);color:var(--fg)}
+.qb-drawer .qb-nav-link:focus-visible{outline:2px solid var(--fg);outline-offset:-2px;border-radius:6px}
+@media(hover:hover){.qb-drawer .qb-nav-list:has(.qb-nav-link:hover) .qb-nav-item:not(:hover){opacity:.4}}
+@media(max-height:700px){.qb-drawer .qb-nav-link{padding:12px 4px}.qb-drawer .qb-nav-link .label{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.qb-bars span,.qb-drawer .qb-nav-item,.qb-drawer .qb-nav-link .label,.qb-drawer .qb-nav-arrow{transition:none}}
+body[data-drawer-page] main.wrap{padding-top:clamp(90px,12vw,130px)}
+body[data-drawer-page] #themeBtn {position:fixed;top:max(16px,env(safe-area-inset-top,0px));right:max(70px,calc(env(safe-area-inset-right,0px) + 54px));left:auto;z-index:1001}
+body[data-drawer-page] #themeBtn svg{width:22px;height:22px}
+
+/* Keep the menu in front of floating controls, including the tool header. */
+#menuBtn.qb-menu-button{margin:0}

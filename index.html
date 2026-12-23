@@ -370,7 +370,7 @@
     </style>
     <link rel="stylesheet" href="/theme.css" />
     <script defer src="/ambient.js"></script>
-  </head>
+  <link rel="stylesheet" href="/navigation.css"></head>
   <body>
     <button type="button" id="themeBtn" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -385,9 +385,7 @@
     </svg>
     <canvas class="cursor-trail" id="cursorTrail" aria-hidden="true"></canvas>
     <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-    <button class="corner-btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="menu">
-      <span class="bars" aria-hidden="true"><span></span><span></span></span>
-    </button>
+    <button class="corner-btn menu-btn qb-menu-button" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="menu"><span class="qb-bars" aria-hidden="true"><span></span><span></span></span></button>
     <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false" aria-label="Turn on motion — tilt your phone to move the name, shake it hard for a surprise" hidden>
       <span class="dot" aria-hidden="true"></span>motion
     </button>
@@ -408,12 +406,6 @@
           </a>
         </nav>
         <nav class="quick-nav" aria-label="Explore">
-          <a href="/#projects">projects</a>
-          <a href="/games/">arcade</a>
-          <a href="/tools/">tools</a>
-          <a href="/activity/">activity</a>
-          <a href="/arcade/">profile</a>
-          <a href="/#about">about</a>
           <button class="search-trigger" id="installSite" type="button" hidden>install</button>
           <button class="search-trigger" id="searchTrigger" type="button" aria-haspopup="dialog">search</button>
         </nav>
@@ -430,7 +422,6 @@
         <li><a href="/games/">arcade</a></li>
         <li><a href="/tools/">tools — qr, image converter, colour, json</a></li>
         <li><a href="/activity/">github activity</a></li>
-        <li><a href="/arcade/">arcade profile and achievements</a></li>
         <li><a href="/terminal/">terminal</a></li>
         <li><a href="/games/lab/?game=sum">sum shift</a></li>
         <li><a href="/games/lab/?game=mine">minefield</a></li>
@@ -449,41 +440,24 @@
       </ul>
       <p id="searchEmpty" class="search-empty" role="status" hidden>no matches.</p>
     </dialog>
-    <div class="overlay" id="overlay" hidden>
-      <div class="backdrop" id="backdrop"></div>
-      <section class="panel" role="dialog" aria-modal="true" aria-label="Menu" id="panel">
+    <div class="overlay qb-drawer" id="overlay" hidden>
+      <div class="backdrop qb-backdrop" id="backdrop"></div>
+      <section class="panel qb-drawer-panel" role="dialog" aria-modal="true" aria-label="Menu" id="panel">
         <div class="panel-head">
           <button class="icon-btn" id="backBtn" type="button" aria-label="Back to menu" hidden>←</button>
           <p class="panel-kicker" id="panelKicker" hidden>projects</p>
         </div>
-        <div class="panel-body" id="panelBody">
+        <div class="panel-body qb-drawer-body" id="panelBody">
           <div class="view active" data-view="menu">
-            <ul class="menu-list">
-              <li class="menu-item">
-                <button class="menu-link stagger" type="button" data-open="socials">
-                  <span class="label">socials<span class="hint">find me online</span></span>
-                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-                </button>
-              </li>
-              <li class="menu-item">
-                <button class="menu-link stagger" type="button" data-open="projects">
-                  <span class="label">projects<span class="hint">things i&rsquo;m building</span></span>
-                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-                </button>
-              </li>
-              <li class="menu-item">
-                <button class="menu-link stagger" type="button" data-open="about">
-                  <span class="label">about<span class="hint">a little about this site</span></span>
-                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-                </button>
-              </li>
-              <li class="menu-item">
-                <button class="menu-link stagger" type="button" data-open="more">
-                  <span class="label">more<span class="hint">games · password generator · memories rescue</span></span>
-                  <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-                </button>
-              </li>
-            </ul>
+            <ul class="menu-list qb-nav-list">
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/"><span class="label">home</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><button class="menu-link qb-nav-link" type="button" data-open="projects"><span class="label">projects</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></button></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/games/"><span class="label">games</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/tools/"><span class="label">tools</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/activity/"><span class="label">activity</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><button class="menu-link qb-nav-link" type="button" data-open="about"><span class="label">about</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></button></li>
+  <li class="menu-item qb-nav-item"><button class="menu-link qb-nav-link" type="button" data-open="socials"><span class="label">socials</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></button></li>
+</ul>
           </div>
           <div class="view" data-view="about">
             <h2 class="view-title">about</h2>

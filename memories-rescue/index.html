@@ -446,7 +446,7 @@ body.menu-open { overflow: hidden; }
  .menu-open header{padding-right:39px}
 }
 </style>
-</head><body>
+<link rel="stylesheet" href="/navigation.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
 <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Zm0-8h18"/></symbol>
@@ -462,45 +462,23 @@ body.menu-open { overflow: hidden; }
     <path class="moon" d="M21 13a9 9 0 0 1-10-10 9.2 9.2 0 1 0 10 10Z"/>
   </svg>
 </button>
-    <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuOverlay" aria-label="menu"><span class="bars" aria-hidden="true"><span></span><span></span></span></button>
+    <button class="menu-btn qb-menu-button" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuOverlay" aria-label="menu"><span class="qb-bars" aria-hidden="true"><span></span><span></span></span></button>
 
 </header>
-    <div class="menu-overlay" id="menuOverlay" hidden>
-      <div class="menu-backdrop" id="menuBackdrop" aria-hidden="true"></div>
-      <section class="menu-panel" id="menuPanel" role="dialog" aria-modal="true" aria-label="Menu">
-        <div class="menu-panel-body">
+    <div class="menu-overlay qb-drawer" id="menuOverlay" hidden>
+      <div class="menu-backdrop qb-backdrop" id="menuBackdrop" aria-hidden="true"></div>
+      <section class="menu-panel qb-drawer-panel" id="menuPanel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="menu-panel-body qb-drawer-body">
           <nav aria-label="Site">
-            <ul class="menu-list">
-              <li class="menu-item">
-                <a class="menu-link" href="/">
-                  <span class="label">home</span>
-                  <span class="arr" aria-hidden="true">↗</span>
-                </a>
-              </li>
-              <li class="menu-item">
-                <a class="menu-link" href="/#socials">
-                  <span class="label">socials</span>
-                  <span class="arr" aria-hidden="true">↗</span>
-                </a>
-              </li>
-              <li class="menu-item">
-                <a class="menu-link" href="/#projects">
-                  <span class="label">projects</span>
-                  <span class="arr" aria-hidden="true">↗</span>
-                </a>
-              </li>
-              <li class="menu-item">
-                <a class="menu-link" href="/#about"><span class="label">about</span></a>
-              </li>
-              <li class="menu-item">
-                <details class="more-pages">
-                  <summary class="menu-link"><span class="label">more</span><span class="arr" aria-hidden="true">+</span></summary>
-                  <a href="/games/">games</a>
-                  <a href="/password/">password generator</a>
-                  <a href="/memories-rescue/">memories rescue</a>
-                </details>
-              </li>
-            </ul>
+            <ul class="menu-list qb-nav-list">
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/"><span class="label">home</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#projects"><span class="label">projects</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/games/"><span class="label">games</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/tools/"><span class="label">tools</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/activity/"><span class="label">activity</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#about"><span class="label">about</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#socials"><span class="label">socials</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+</ul>
           </nav>
         </div>
       </section>
@@ -514,11 +492,6 @@ body.menu-open { overflow: hidden; }
   var menuOverlay = document.getElementById('menuOverlay');
   var menuBackdrop = document.getElementById('menuBackdrop');
   var menuPanel = document.getElementById('menuPanel');
-  var more = menuPanel.querySelector('.more-pages');
-  var summary = more.querySelector('summary');
-  more.addEventListener('toggle', function () {
-    if (more.open) more.scrollIntoView({ block: 'nearest' });
-  });
   var menuOpen = false;
   var menuCloseTimer = null;
 
@@ -532,7 +505,6 @@ body.menu-open { overflow: hidden; }
       menuCloseTimer = null;
     }
     if (open) {
-      more.open = false;
       menuOverlay.hidden = false;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -564,10 +536,7 @@ body.menu-open { overflow: hidden; }
     if (!menuOpen) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (more.open) {
-        more.open = false;
-        summary.focus();
-      } else setMenu(false, true);
+      setMenu(false, true);
     } else if (e.key === 'Tab') {
       var focusables = [menuBtn].concat(
         Array.prototype.slice.call(menuPanel.querySelectorAll('a[href],summary'))

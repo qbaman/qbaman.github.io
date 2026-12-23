@@ -275,57 +275,25 @@
     <script defer src="/arcade/stats.js"></script>
     <script defer src="/leaderboard.js?v=5"></script>
     <script defer src="/ambient.js"></script>
-  </head>
+  <link rel="stylesheet" href="/navigation.css"></head>
   <body>
     <a class="back" href="/games/" id="back">&larr;&nbsp;games</a>
 
-    <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="menu"><span class="line line-top" aria-hidden="true"></span><span class="line line-bottom" aria-hidden="true"></span></button>
+    <button class="menu-btn qb-menu-button" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="overlay" aria-label="menu"><span class="qb-bars" aria-hidden="true"><span></span><span></span></span></button>
 
-    <div class="overlay" id="overlay" hidden>
-      <div class="backdrop" id="backdrop"></div>
-      <section class="panel" role="dialog" aria-modal="true" aria-label="Menu" id="panel">
-        <nav class="panel-body" aria-label="Site">
-          <ul class="menu-list">
-            <li class="menu-item">
-              <a class="menu-link" href="/">
-                <span class="label">home</span>
-                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a class="menu-link" href="/#socials">
-                <span class="label">socials</span>
-                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a class="menu-link" href="/#projects">
-                <span class="label">projects</span>
-                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a class="menu-link" href="/games/">
-                <span class="label">games</span>
-                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a class="menu-link" href="/password/">
-                <span class="label">password generator</span>
-                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a class="menu-link" href="/memories-rescue/">
-                <span class="label">memories rescue</span>
-                <span class="arr" aria-hidden="true"><span class="diagonal"></span></span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a class="menu-link" href="/#about"><span class="label">about</span></a>
-            </li>
-          </ul>
+    <div class="overlay qb-drawer" id="overlay" hidden>
+      <div class="backdrop qb-backdrop" id="backdrop"></div>
+      <section class="panel qb-drawer-panel" role="dialog" aria-modal="true" aria-label="Menu" id="panel">
+        <nav class="panel-body qb-drawer-body" aria-label="Site">
+          <ul class="menu-list qb-nav-list">
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/"><span class="label">home</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#projects"><span class="label">projects</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/games/"><span class="label">games</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/tools/"><span class="label">tools</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/activity/"><span class="label">activity</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#about"><span class="label">about</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+  <li class="menu-item qb-nav-item"><a class="menu-link qb-nav-link" href="/#socials"><span class="label">socials</span><span class="qb-nav-arrow" aria-hidden="true">↗</span></a></li>
+</ul>
         </nav>
       </section>
     </div>
