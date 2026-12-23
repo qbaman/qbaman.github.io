@@ -39,3 +39,15 @@
     })
   })
 })()
+
+// Installable site shell, without requiring a network connection for cached games.
+if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
+  addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
+if (!document.querySelector('link[rel="manifest"]')) {
+  const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='/manifest.webmanifest';document.head.append(manifest);
+  const icon=document.createElement('link');icon.rel='apple-touch-icon';icon.href='/assets/icons/icon-192.png';document.head.append(icon);
+}
+let installPrompt;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=document.getElementById('installSite');if(b)b.hidden=false});
+addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('installSite');if(!b)return;b.addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;b.hidden=true}})});
