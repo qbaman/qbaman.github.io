@@ -23,8 +23,14 @@ function corsHeaders(origin) {
   return headers;
 }
 
-function scoreKey(game) {
-  return "scores:" + game;
+function weekStart(now = new Date()) {
+  var d = new Date(now);
+  d.setUTCHours(0,0,0,0);
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay()+6)%7);
+  return d.toISOString().slice(0,10);
+}
+function scoreKey(game, weekly) {
+  return weekly ? "weekly:" + weekStart() + ":" + game : "scores:" + game;
 }
 
 function sortScores(entries, game) {
@@ -53,15 +59,15 @@ function validateScore(game, score) {
   return score >= 1 && score <= 100000;
 }
 
-async function readScores(kv, game) {
-  var stored = await kv.get(scoreKey(game), "json");
+async function readScores(kv, game, weekly) {
+  var stored = await kv.get(scoreKey(game, weekly), "json");
   return Array.isArray(stored) ? stored : [];
 }
 
-async function getScores(kv, game) {
+async function getScores(kv, game, weekly) {
   if (game === "all") {
     var groups = await Promise.all(GAMES.map(function (item) {
-      return readScores(kv, item);
+      return readScores(kv, item, weekly);
     }));
     return groups
       .reduce(function (all, group) { return all.concat(group); }, [])
@@ -69,7 +75,7 @@ async function getScores(kv, game) {
       .slice(0, 10);
   }
   if (!GAMES.includes(game)) return null;
-  return sortScores(await readScores(kv, game), game).slice(0, 10);
+  return sortScores(await readScores(kv, game, weekly), game).slice(0, 10);
 }
 
 async function checkRateLimit(kv, ip) {
@@ -99,12 +105,13 @@ async function handle(request, env) {
     if (origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: headers });
   }
+  if (url.pathname === "/capabilities" && request.method === "GET") return json({weekly: true}, 200, headers);
   if (url.pathname !== "/scores") return json({ error: "not found" }, 404, headers);
 
   if (request.method === "GET") {
     var game = url.searchParams.get("game");
     if (!game) return json({ error: "game is required" }, 400, headers);
-    var entries = await getScores(env.SCORES, game);
+    var entries = await getScores(env.SCORES, game, url.searchParams.get("period") === "week");
     if (!entries) return json({ error: "invalid game" }, 400, headers);
     return json(entries, 200, headers);
   }
@@ -148,12 +155,20 @@ async function handle(request, env) {
     date: new Date().toISOString()
   };
   var current = await readScores(env.SCORES, body.game);
+  if (current.some(function (x) {return x.name === score.name && x.score === score.score && Date.now() - Date.parse(x.date) < 60000;})) {
+    return json({ error: "duplicate score; try again later" }, 409, headers);
+  }
   current.push(score);
   sortScores(current, body.game);
   await env.SCORES.put(scoreKey(body.game), JSON.stringify(current.slice(0, MAX_ENTRIES)));
+  var weekly = await readScores(env.SCORES, body.game, true);
+  weekly.push(score);
+  sortScores(weekly, body.game);
+  await env.SCORES.put(scoreKey(body.game, true), JSON.stringify(weekly.slice(0, MAX_ENTRIES)), {expirationTtl: 1209600});
   return json({ ok: true, score: score }, 201, headers);
 }
 
 export default {
   fetch: handle
 };
+
