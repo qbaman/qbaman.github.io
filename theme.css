@@ -38,11 +38,11 @@
     50% { translate: 0 var(--lift, -4px); }
   }
   .float-title { --lift: -6px; animation: drift 6s ease-in-out infinite; }
-  .float-title + p, .grid .card { animation: drift 7s ease-in-out infinite; }
-  .grid .card:nth-child(3n + 2) { animation-delay: -2.3s; }
-  .grid .card:nth-child(3n) { animation-delay: -4.6s; }
+  .float-title + p, .grid .card, .grid .tile { animation: drift 7s ease-in-out infinite; }
+  .grid :is(.card, .tile):nth-child(3n + 2) { animation-delay: -2.3s; }
+  .grid :is(.card, .tile):nth-child(3n) { animation-delay: -4.6s; }
   .grid .card.soon { --lift: -3px; animation-duration: 8s; }
-  .grid .card:is(:hover, :focus-visible) { animation-play-state: paused; }
+  .grid :is(.card, .tile):is(:hover, :focus-visible) { animation-play-state: paused; }
 }
 
 /* Draw the diagonal arrow even when the system font lacks the glyph. */
