@@ -1,7 +1,8 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});let base=process.env.TEST_URL||'http://127.0.0.1:8765';
 try{for(const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]){let ctx=await browser.newContext({viewport:{width,height},hasTouch:width<900,reducedMotion:'reduce'});let p=await ctx.newPage();let errors=[];p.on('console',m=>{if(/violates the following Content Security Policy/i.test(m.text()))errors.push(m.text().slice(0,180))});p.on('pageerror',e=>errors.push(e.message));await p.route('https://**/*',r=>r.abort());for(const path of ['/','/games/','/tools/qr/','/tools/image/','/tools/colour/','/tools/json/','/offline.html','/activity/','/terminal/','/games/lab/?game=sum','/games/lab/?game=mine','/games/lab/?game=memory','/games/lab/?game=typing','/games/lab/?game=orbit','/games/snake/','/games/reaction/','/games/aim/','/games/dino/','/games/flight/','/password/','/memories-rescue/']){let r=await p.goto(base+path);assert.ok(r.ok(),path);await p.waitForTimeout(80);let overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert.equal(overflow,false,width+' '+path+' overflow');assert.deepEqual(errors,[],width+' '+path);assert.equal(await p.locator('header.shell').count(),0,path+' old top bar');if(path==='/'){
- const sign=p.getByRole('button',{name:'Sign in',exact:true});
+ const sign=p.getByRole('button',{name:'Admin login',exact:true});
+ assert.equal(await sign.getAttribute('title'),'Admin login');assert.equal((await sign.textContent()).trim(),'');
  const [lock,theme]=await Promise.all([sign.boundingBox(),p.locator('#themeBtn').boundingBox()]);
  assert.ok(lock.width>=44&&lock.x>=0&&lock.x+lock.width<=theme.x&&lock.y===theme.y);
  await sign.focus();await p.keyboard.press('Enter');
