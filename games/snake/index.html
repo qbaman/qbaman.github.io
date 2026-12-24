@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-cV1wytxZa8sWrh06088kFpIR01zqv10x/AiVLLkFXRA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" />
@@ -526,7 +528,7 @@
     <link rel="stylesheet" href="/theme.css" />
     <link rel="stylesheet" href="/leaderboard.css?v=2" />
     <script defer src="/arcade/stats.js"></script>
-    <script defer src="/leaderboard.js?v=5"></script>
+    <script defer src="/leaderboard.js?v=6"></script>
     <script defer src="/ambient.js"></script>
   <link rel="stylesheet" href="/navigation.css"></head>
   <body>
@@ -568,11 +570,11 @@
 
     <section class="leaderboard game-leaderboard" data-leaderboard-game="snake" aria-label="snake leaderboard">
       <button class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="snakeLeaderboardContent">
-        <span>leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
+        <span>local leaderboard</span><span class="leaderboard-chevron" aria-hidden="true"></span>
       </button>
       <div class="leaderboard-content" id="snakeLeaderboardContent">
         <div class="leaderboard-content-inner">
-          <div class="leaderboard-status" role="status" aria-live="polite">expand to load scores.</div>
+          <div class="leaderboard-status" role="status" aria-live="polite">local scores · unverified.</div>
           <div class="leaderboard-rows" role="list" aria-label="top snake scores"></div>
         </div>
       </div>
